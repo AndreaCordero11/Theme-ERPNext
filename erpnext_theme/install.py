@@ -1,16 +1,40 @@
 """Llena la configuración con los valores predeterminados al instalar o actualizar la app."""
 
+import json
+
 import frappe
 
 from erpnext_theme import defaults
 
 
 def after_install():
+	ensure_themes()
 	ensure_defaults()
 
 
 def after_migrate():
+	ensure_themes()
 	ensure_defaults()
+
+
+def ensure_themes():
+	"""Crea los temas que trae la app si no existen. Nunca pisa uno que ya exista."""
+	if not frappe.db.exists("DocType", defaults.THEME_DOCTYPE):
+		return
+	for tema in defaults.TEMAS_ESTANDAR:
+		if frappe.db.exists(defaults.THEME_DOCTYPE, tema["nombre"]):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": defaults.THEME_DOCTYPE,
+				"nombre": tema["nombre"],
+				"descripcion": tema["descripcion"],
+				"color_marca": tema["valores"].get("color_marca"),
+				"es_estandar": 1,
+				"valores": json.dumps(dict(tema["valores"], calcular_tonos=1), ensure_ascii=False, indent=1),
+			}
+		).insert(ignore_permissions=True)
+	frappe.db.commit()
 
 
 def ensure_defaults():
@@ -32,11 +56,20 @@ def ensure_defaults():
 		changed = True
 
 	# Campos agregados después de la primera instalación: se llenan solo si están vacíos.
-	if not doc.get("estilo_tarjetas"):
-		doc.estilo_tarjetas = defaults.DEFAULT_CARD_STYLE
-		changed = True
-	if not doc.get("color_tarjetas"):
-		doc.color_tarjetas = defaults.DEFAULT_CARD_COLOR
+	nuevos = {
+		"estilo_tarjetas": defaults.DEFAULT_CARD_STYLE,
+		"color_marca": doc.get("color_acento") or defaults.DEFAULT_BRAND,
+		"estilo_iconos": defaults.DEFAULT_ICON_STYLE,
+		"esquinas": defaults.DEFAULT_RADIUS,
+		"modo_usuarios_nuevos": "Claro",
+	}
+	for field, value in nuevos.items():
+		if not doc.get(field):
+			doc.set(field, value)
+			changed = True
+	# Quien ya tenía la app conserva sus tonos de acento: no se calculan hasta que lo encienda.
+	if doc.get("calcular_tonos") is None:
+		doc.calcular_tonos = 0
 		changed = True
 
 	if changed:
@@ -68,7 +101,12 @@ def reset_defaults(what="todo"):
 		for field, _cls in defaults.TOGGLES:
 			doc.set(field, 1)
 		doc.estilo_tarjetas = defaults.DEFAULT_CARD_STYLE
-		doc.color_tarjetas = defaults.DEFAULT_CARD_COLOR
+		doc.color_tarjetas = None
+		doc.color_marca = defaults.DEFAULT_BRAND
+		doc.calcular_tonos = 0
+		doc.estilo_iconos = defaults.DEFAULT_ICON_STYLE
+		doc.esquinas = defaults.DEFAULT_RADIUS
+		doc.tema = None
 	doc.inicializado = 1
 	doc.save()
 	return True

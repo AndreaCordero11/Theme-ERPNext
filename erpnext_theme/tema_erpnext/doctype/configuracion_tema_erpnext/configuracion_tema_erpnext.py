@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from erpnext_theme.colores import tonos_de_marca
 from erpnext_theme.tema import HEX, clean_label
 
 
@@ -27,7 +28,20 @@ class ConfiguracionTemaERPNext(Document):
 				frappe.throw(_("El módulo {0} está repetido.").format(frappe.bold(row.modulo)))
 			seen.add(key)
 
+		# Tonos de acento calculados desde el color de marca
+		if self.get("calcular_tonos") and self.get("color_marca"):
+			for field, value in tonos_de_marca(self.color_marca, self.color_tarjeta or "#121722").items():
+				self.set(field, value)
+
 	def on_update(self):
+		self.sync_brand_files()
 		# La configuración viaja en los datos de arranque de cada usuario, que ERPNext guarda en
 		# caché: se limpian para que todos reciban la versión nueva al recargar.
 		frappe.clear_cache()
+
+	def sync_brand_files(self):
+		"""Copia el logo a Navbar Settings y el favicon a Website Settings (los que usa ERPNext)."""
+		if self.has_value_changed("logo") and self.logo:
+			frappe.db.set_single_value("Navbar Settings", "app_logo", self.logo)
+		if self.has_value_changed("favicon") and self.favicon:
+			frappe.db.set_single_value("Website Settings", "favicon", self.favicon)

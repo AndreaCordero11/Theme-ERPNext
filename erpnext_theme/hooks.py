@@ -23,8 +23,8 @@ add_to_apps_screen = [
 # Se cargan en todas las pantallas del escritorio (workspaces, listas, formularios, reportes).
 # - erpnext_theme.css: el diseño con sus valores predeterminados.
 # - erpnext_theme.js: aplica la configuración (paleta, colores de la barra, partes activas, logo).
-app_include_css = ["/assets/erpnext_theme/css/erpnext_theme.css"]
-app_include_js = ["/assets/erpnext_theme/js/erpnext_theme.js"]
+app_include_css = ["erpnext_theme.bundle.css"]
+app_include_js = ["erpnext_theme.bundle.js"]
 
 # La configuración viaja a cada pantalla en frappe.boot.erpnext_theme
 boot_session = "erpnext_theme.tema.boot_session"
@@ -33,3 +33,10 @@ boot_session = "erpnext_theme.tema.boot_session"
 # (solo lo que esté vacío; nunca pisa lo que ya se configuró).
 after_install = "erpnext_theme.install.after_install"
 after_migrate = "erpnext_theme.install.after_migrate"
+
+# Modo claro/oscuro con el que empiezan los usuarios nuevos (pestaña General de la configuración)
+doc_events = {
+	"User": {
+		"before_insert": "erpnext_theme.tema.set_new_user_mode",
+	}
+}

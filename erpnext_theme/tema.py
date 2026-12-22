@@ -1,5 +1,6 @@
 """Arma la configuración del tema que reciben todas las pantallas (frappe.boot.erpnext_theme)."""
 
+import json
 import re
 
 import frappe
@@ -54,14 +55,21 @@ def build_config(doc=None):
 			}
 		)
 
+	brand = clean_color(get("color_marca"), defaults.DEFAULT_BRAND)
 	style = get("estilo_tarjetas", defaults.DEFAULT_CARD_STYLE) or defaults.DEFAULT_CARD_STYLE
 	cards = {
 		"style": defaults.CARD_STYLES.get(style, ""),
-		"color": clean_color(get("color_tarjetas"), defaults.DEFAULT_CARD_COLOR),
+		# "Un solo color" sin color propio usa el color de marca.
+		"color": clean_color(get("color_tarjetas"), brand),
 	}
+	icons = get("estilo_iconos", defaults.DEFAULT_ICON_STYLE) or defaults.DEFAULT_ICON_STYLE
+	radius = defaults.RADIUS.get(get("esquinas", defaults.DEFAULT_RADIUS), defaults.RADIUS[defaults.DEFAULT_RADIUS])
 
 	return {
+		"brand": brand,
 		"cards": cards,
+		"dock_style": defaults.ICON_STYLES.get(icons, ""),
+		"radius": radius,
 		"palette": {k: v for k, v in palette.items() if k not in defaults.ACCENT_VARS},
 		"accent": {k: v for k, v in palette.items() if k in defaults.ACCENT_VARS},
 		"off": toggles_off,
@@ -93,3 +101,145 @@ def get_theme_config():
 def has_app_permission():
 	"""Solo System Manager ve el ícono en la pantalla de apps."""
 	return "System Manager" in frappe.get_roles()
+
+
+# ---------------------------------------------------------------------------------------------
+# Temas: aplicar, guardar como nuevo, exportar e importar
+# ---------------------------------------------------------------------------------------------
+
+def _snapshot(doc):
+	"""Valores del tema actual (campos de CAMPOS_TEMA + tabla de módulos)."""
+	data = {field: doc.get(field) for field in defaults.CAMPOS_TEMA if doc.get(field) not in (None, "")}
+	data["colores_modulos"] = [
+		{
+			"modulo": r.modulo,
+			"nombre_alterno": r.nombre_alterno,
+			"color_claro": r.color_claro,
+			"color_oscuro": r.color_oscuro,
+		}
+		for r in doc.get("colores_modulos") or []
+	]
+	return data
+
+
+def _clean_values(data):
+	"""Solo campos conocidos; los colores deben ser #RRGGBB y las opciones, válidas."""
+	if not isinstance(data, dict):
+		frappe.throw(frappe._("El tema no tiene el formato correcto."))
+	meta = frappe.get_meta(defaults.SETTINGS_DOCTYPE)
+	out = {}
+	for field in defaults.CAMPOS_TEMA:
+		if field not in data:
+			continue
+		df = meta.get_field(field)
+		value = data.get(field)
+		if not df:
+			continue
+		if df.fieldtype == "Color":
+			value = clean_color(value, None)
+			if not value:
+				continue
+		elif df.fieldtype == "Select":
+			if value not in (df.options or "").split("\n"):
+				continue
+		elif df.fieldtype == "Check":
+			value = 1 if value in (1, "1", True) else 0
+		out[field] = value
+	if isinstance(data.get("colores_modulos"), list):
+		rows = []
+		for r in data["colores_modulos"]:
+			if not isinstance(r, dict) or not clean_label(r.get("modulo")):
+				continue
+			rows.append(
+				{
+					"modulo": clean_label(r.get("modulo")),
+					"nombre_alterno": clean_label(r.get("nombre_alterno")),
+					"color_claro": clean_color(r.get("color_claro"), "#64748b"),
+					"color_oscuro": clean_color(r.get("color_oscuro"), "#334155"),
+				}
+			)
+		out["colores_modulos"] = rows
+	return out
+
+
+@frappe.whitelist()
+def get_theme_values(name):
+	"""Valores de un tema predefinido (la pantalla los pone en el formulario; se aplican al guardar)."""
+	frappe.only_for("System Manager")
+	doc = frappe.get_doc(defaults.THEME_DOCTYPE, name)
+	try:
+		data = json.loads(doc.valores or "{}")
+	except ValueError:
+		frappe.throw(frappe._("El tema {0} tiene valores inválidos.").format(name))
+	return _clean_values(data)
+
+
+@frappe.whitelist()
+def save_as_theme(nombre, descripcion=None):
+	"""Crea un tema predefinido con la configuración guardada actual."""
+	frappe.only_for("System Manager")
+	nombre = clean_label(nombre)
+	if not nombre:
+		frappe.throw(frappe._("Escribe un nombre para el tema."))
+	if frappe.db.exists(defaults.THEME_DOCTYPE, nombre):
+		frappe.throw(frappe._("Ya existe un tema llamado {0}.").format(frappe.bold(nombre)))
+	settings = frappe.get_single(defaults.SETTINGS_DOCTYPE)
+	theme = frappe.get_doc(
+		{
+			"doctype": defaults.THEME_DOCTYPE,
+			"nombre": nombre,
+			"descripcion": descripcion,
+			"color_marca": settings.color_marca,
+			"valores": json.dumps(_snapshot(settings), ensure_ascii=False, indent=1),
+		}
+	)
+	theme.insert()
+	return theme.name
+
+
+@frappe.whitelist()
+def export_theme():
+	"""Todo el tema actual en un JSON para llevarlo a otro sitio."""
+	frappe.only_for("System Manager")
+	settings = frappe.get_single(defaults.SETTINGS_DOCTYPE)
+	return {
+		"app": "erpnext_theme",
+		"tipo": "tema",
+		"version": 1,
+		"valores": _snapshot(settings),
+	}
+
+
+@frappe.whitelist()
+def import_theme(data):
+	"""Aplica y guarda un tema exportado con export_theme."""
+	frappe.only_for("System Manager")
+	if isinstance(data, str):
+		try:
+			data = json.loads(data)
+		except ValueError:
+			frappe.throw(frappe._("El archivo no es un JSON válido."))
+	if not isinstance(data, dict) or data.get("app") != "erpnext_theme":
+		frappe.throw(frappe._("El archivo no es un tema de esta app."))
+	values = _clean_values(data.get("valores"))
+	settings = frappe.get_single(defaults.SETTINGS_DOCTYPE)
+	rows = values.pop("colores_modulos", None)
+	settings.update(values)
+	if rows is not None:
+		settings.set("colores_modulos", rows)
+	settings.tema = None
+	settings.save()
+	return True
+
+
+def set_new_user_mode(doc, method=None):
+	"""User → before_insert: modo claro/oscuro con el que empiezan los usuarios nuevos."""
+	if doc.get("desk_theme") not in (None, "", "Light"):
+		return  # alguien lo escogió a mano
+	try:
+		mode = frappe.db.get_single_value(defaults.SETTINGS_DOCTYPE, "modo_usuarios_nuevos")
+	except Exception:
+		return
+	value = defaults.NEW_USER_MODES.get(mode)
+	if value:
+		doc.desk_theme = value

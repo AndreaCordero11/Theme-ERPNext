@@ -33,28 +33,43 @@ imagen con fondo transparente.
 
 | Archivo | Qué hace |
 | --- | --- |
-| `erpnext_theme/public/css/erpnext_theme.css` | El diseño con sus valores predeterminados, en 11 secciones (índice al inicio). |
-| `erpnext_theme/public/js/erpnext_theme.js` | Aplica la configuración: paleta, colores de la barra, partes apagadas y logo. |
+| `erpnext_theme/public/css/erpnext_theme.bundle.css` | El diseño con sus valores predeterminados, en 11 secciones (índice al inicio). |
+| `erpnext_theme/public/js/erpnext_theme.bundle.js` | Aplica la configuración: paleta, colores de la barra, partes apagadas y logo. |
 | `erpnext_theme/tema.py` | Arma la configuración que recibe cada pantalla (`frappe.boot.erpnext_theme`). |
 | `erpnext_theme/defaults.py` | Valores predeterminados: paleta, interruptores y colores de módulos. |
 | `erpnext_theme/install.py` | Llena la configuración al instalar o actualizar, y el botón Restablecer. |
 | `erpnext_theme/tema_erpnext/doctype/` | La pantalla de configuración y su tabla de colores de módulos. |
 | `erpnext_theme/hooks.py` | Registra todo lo anterior en ERPNext y el ícono de la pantalla de apps. |
 
-#### Color de las tarjetas
+#### Configuración (versión 3)
 
-En la configuración, sección **Color de las tarjetas**, el campo **Estilo** define cómo se pintan las
-tarjetas de los workspaces:
+La pantalla **Configuración Tema ERPNext** (ícono "Tema ERPNext" en la pantalla de apps) tiene 4 pestañas:
+
+| Pestaña | Qué tiene |
+| --- | --- |
+| General | **Escoge un tema** (tarjetas con los temas predefinidos), **color de marca**, **vista previa en vivo** (claro y oscuro), color de las tarjetas, íconos de la barra, esquinas y modo de los usuarios nuevos. |
+| Barra de íconos | El color de cada módulo de la barra (se usa con "Un color por módulo"). |
+| Marca | Logo de la empresa e ícono de la pestaña (favicon). Al guardar se copian a Navbar Settings y Website Settings. |
+| Avanzado | Partes del tema (interruptores), tonos de acento, paleta del modo oscuro y su detalle. |
+
+- **Temas predefinidos** (DocType *Tema Predefinido*): la app trae *Original (colorido)*, *Amytech · rojo y negro*,
+  *Azul corporativo*, *Verde* y *Neutro*. Escoger uno llena el formulario; se aplica al **Guardar**.
+  **Tema → Guardar como tema nuevo** crea uno con la configuración guardada (para otro cliente).
+- **Color de marca**: con *Calcular los tonos automáticamente* encendido, los tonos de botones, opción activa y
+  selección se calculan desde ese color (`erpnext_theme/colores.py`).
+- **Exportar / Importar** (botón **Tema**): pasa todo el tema a otro sitio con esta app en un archivo JSON.
+
+Color de las tarjetas:
 
 | Estilo | Cómo se ve |
 | --- | --- |
 | Rotación de colores | Cada tarjeta con un color distinto según su posición (el diseño original). |
-| Un color por módulo | Todas las tarjetas de un workspace con el color de su módulo (tabla de la barra de íconos). |
-| Un solo color | Todas las tarjetas del sistema con el color que se escoja. |
+| Un color por módulo | Todas las tarjetas de un workspace con el color de su módulo. |
+| Un solo color | Todas las tarjetas con el color escogido (vacío = color de marca). |
 | Neutro | Sin color en las tarjetas; las cifras en el color del texto. |
 
-Para cambiar algo que no está en la configuración (por ejemplo, los 8 colores de la rotación o el
-color de la cifra de una tarjeta de números por título), se edita el CSS: secciones 6 y 7.
+Para cambiar algo que no está en la configuración (por ejemplo, los 8 colores de la rotación) se edita el CSS:
+secciones 6 y 7 de `erpnext_theme.bundle.css`.
 
 #### Instalación en Frappe Cloud
 
@@ -69,6 +84,8 @@ color de la cifra de una tarjeta de números por título), se edita el CSS: secc
    **Deploy** seleccionando el sitio.
 
 Al actualizar, la configuración que ya existe no se toca; solo se llena lo que esté vacío.
+Los archivos CSS y JS se cargan como *bundle*: su nombre cambia en cada versión, así que los
+navegadores toman la versión nueva sin tener que borrar la caché.
 
 #### License
 

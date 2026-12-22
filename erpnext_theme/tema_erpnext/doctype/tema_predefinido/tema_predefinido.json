@@ -1,0 +1,88 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:nombre",
+ "creation": "2026-12-22 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nombre",
+  "color_marca",
+  "col_1",
+  "es_estandar",
+  "descripcion",
+  "sec_valores",
+  "valores"
+ ],
+ "fields": [
+  {
+   "fieldname": "nombre",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Nombre",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "color_marca",
+   "fieldtype": "Color",
+   "in_list_view": 1,
+   "label": "Color de marca"
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Tema que trae la app. Si lo cambias, la próxima actualización no lo pisa.",
+   "fieldname": "es_estandar",
+   "fieldtype": "Check",
+   "label": "Tema de la app",
+   "read_only": 1
+  },
+  {
+   "fieldname": "descripcion",
+   "fieldtype": "Small Text",
+   "label": "Descripción"
+  },
+  {
+   "fieldname": "sec_valores",
+   "fieldtype": "Section Break",
+   "label": "Valores del tema"
+  },
+  {
+   "description": "Los colores y opciones que se aplican al escoger este tema (formato JSON). Se llenan con \"Guardar como tema nuevo\" en la configuración.",
+   "fieldname": "valores",
+   "fieldtype": "Code",
+   "label": "Valores",
+   "options": "JSON"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-22 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Tema ERPNext",
+ "name": "Tema Predefinido",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "nombre",
+ "track_changes": 1
+}

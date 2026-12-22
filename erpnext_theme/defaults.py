@@ -102,3 +102,117 @@ CARD_STYLES = {
 }
 DEFAULT_CARD_STYLE = "Rotación de colores"
 DEFAULT_CARD_COLOR = "#3b82f6"
+
+
+# Íconos de la barra: opción → clase en <html>. "Un color por módulo" usa la tabla de módulos.
+ICON_STYLES = {
+	"Un color por módulo": "",
+	"Color de marca": "erp-dock-brand",
+	"Gris": "erp-dock-gray",
+}
+DEFAULT_ICON_STYLE = "Un color por módulo"
+
+# Esquinas: opción → radio de las tarjetas (px). Los demás radios se calculan a partir de este.
+RADIUS = {"Rectas": 6, "Redondeadas": 14, "Muy redondeadas": 20}
+DEFAULT_RADIUS = "Redondeadas"
+
+# Modo de los usuarios nuevos: opción → valor del campo "desk_theme" del usuario.
+NEW_USER_MODES = {"Claro": "Light", "Oscuro": "Dark", "Automático": "Automatic"}
+
+DEFAULT_BRAND = "#3b82f6"
+
+# Paleta oscura "negra" (para el tema Amytech): campo → valor.
+PALETA_NEGRA = {
+	"color_fondo": "#0b0b0d",
+	"color_menu_lateral": "#101012",
+	"color_tarjeta": "#151518",
+	"color_superficie": "#1b1b1f",
+	"color_borde": "#25252b",
+	"color_borde_destacado": "#32323a",
+	"color_texto": "#ececef",
+	"color_texto_secundario": "#9a9aa5",
+	"color_titulos": "#f5f5f7",
+	"color_tarjeta_arriba": "#17171b",
+	"color_tarjeta_abajo": "#121215",
+	"color_campo": "#1b1b1f",
+	"color_hover": "#202025",
+	"color_fondo_suave": "#18181c",
+	"color_menu_hover": "#1a1a1e",
+	"color_menu_texto": "#cfcfd6",
+	"color_placeholder": "#6f6f7a",
+}
+
+# Paleta oscura original (azul marino) sin los acentos: base de los temas que no traen la suya,
+# para que al cambiar de tema no se quede la paleta del anterior.
+PALETA_AZUL_MARINO = {field: value for field, var, value in PALETTE if var not in ACCENT_VARS}
+
+# Temas que trae la app. Se crean al instalar/actualizar si no existen (nunca se pisan).
+# "valores" son campos de la configuración; los tonos de acento se calculan del color de marca.
+TEMAS_ESTANDAR = [
+	{
+		"nombre": "Original (colorido)",
+		"descripcion": "El diseño original: cada tarjeta y cada módulo con su color.",
+		"valores": {
+			"color_marca": "#3b82f6",
+			"estilo_tarjetas": "Rotación de colores",
+			"estilo_iconos": "Un color por módulo",
+			"esquinas": "Redondeadas",
+		},
+	},
+	{
+		"nombre": "Amytech · rojo y negro",
+		"descripcion": "Rojo de marca en tarjetas, botones e íconos; modo oscuro negro.",
+		"valores": dict(
+			{
+				"color_marca": "#dc2626",
+				"estilo_tarjetas": "Un solo color",
+				"estilo_iconos": "Color de marca",
+				"esquinas": "Redondeadas",
+			},
+			**PALETA_NEGRA,
+		),
+	},
+	{
+		"nombre": "Azul corporativo",
+		"descripcion": "Azul en tarjetas y botones; cada módulo conserva su color en la barra.",
+		"valores": {
+			"color_marca": "#2563eb",
+			"estilo_tarjetas": "Un solo color",
+			"estilo_iconos": "Un color por módulo",
+			"esquinas": "Redondeadas",
+		},
+	},
+	{
+		"nombre": "Verde",
+		"descripcion": "Verde en tarjetas, botones e íconos.",
+		"valores": {
+			"color_marca": "#16a34a",
+			"estilo_tarjetas": "Un solo color",
+			"estilo_iconos": "Color de marca",
+			"esquinas": "Redondeadas",
+		},
+	},
+	{
+		"nombre": "Neutro",
+		"descripcion": "Sobrio: tarjetas sin color e íconos grises. El color queda solo en botones y alertas.",
+		"valores": {
+			"color_marca": "#4b5563",
+			"estilo_tarjetas": "Neutro",
+			"estilo_iconos": "Gris",
+			"esquinas": "Rectas",
+		},
+	},
+]
+
+# Cada tema queda completo: paleta azul marino + lo propio del tema (que puede traer otra paleta).
+for _tema in TEMAS_ESTANDAR:
+	_tema["valores"] = dict(PALETA_AZUL_MARINO, **_tema["valores"])
+
+THEME_DOCTYPE = "Tema Predefinido"
+
+# Campos que se guardan en un tema y que se exportan/importan (además de la tabla de módulos).
+CAMPOS_TEMA = (
+	["color_marca", "calcular_tonos", "estilo_tarjetas", "color_tarjetas", "estilo_iconos", "esquinas"]
+	+ [field for field, _var, _default in PALETTE]
+	+ [field for field, _cls in TOGGLES]
+)
