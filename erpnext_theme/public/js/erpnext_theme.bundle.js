@@ -6,6 +6,7 @@
 //     --erp-card-color; con "Un color por módulo" el color cambia al cambiar de workspace.
 //   - Logo: pone el logo de Navbar Settings arriba de la barra (si está encendido y hay logo).
 //   - Colores de la rotación: si el usuario escogió los suyos, reemplazan los 8 del CSS.
+//   - Cifras legibles: con colores muy claros u oscuros calcula una versión que se lea en cada modo.
 //   - Marca y esquinas: --erp-brand y --erp-radius; estilo de íconos: clase erp-dock-… en <html>.
 // La configuración llega en frappe.boot.erpnext_theme (ver erpnext_theme/tema.py).
 (function () {
@@ -26,6 +27,43 @@
 	const color = (value) => (HEX.test(value || "") ? value : null);
 	// Texto seguro dentro de un selector CSS entre comillas: [aria-label="…"]
 	const cssString = (value) => String(value).replace(/[\\"]/g, "\\$&").replace(/[\r\n]/g, " ");
+
+	// ---- Contraste: versión legible de un color sobre el fondo de la tarjeta ----
+	const rgb = (hex) => {
+		hex = String(hex || "").replace("#", "");
+		if (hex.length === 3 || hex.length === 4) hex = hex.slice(0, 3).split("").map((x) => x + x).join("");
+		if (hex.length === 8) hex = hex.slice(0, 6);
+		if (!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
+		return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+	};
+	const toHex = (c) => "#" + c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
+	const luminance = (c) => {
+		const [r, g, b] = c.map((v) => {
+			v /= 255;
+			return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+		});
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+	const contrast = (a, b) => {
+		const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+		return (x + 0.05) / (y + 0.05);
+	};
+	// Oscurece (fondo claro) o aclara (fondo oscuro) el color hasta que se lea (contraste 4.5:1,
+	// el de texto normal). Si ya se lee, lo deja igual.
+	function readable(hex, bg) {
+		const c = rgb(hex);
+		const b = rgb(bg);
+		if (!c || !b) return hex;
+		const target = luminance(b) > 0.4 ? [0, 0, 0] : [255, 255, 255];
+		for (let w = 0; w <= 1.0001; w += 0.05) {
+			const m = c.map((v, i) => v * (1 - w) + target[i] * w);
+			if (contrast(m, b) >= 4.5) return w === 0 ? hex : toHex(m);
+		}
+		return toHex(target);
+	}
+	const LIGHT_CARD = "#ffffff";
+	const darkCard = (cfg) => color((cfg.palette || {})["--erp-card"]) || "#121722";
+	const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
 
 	function vars(map) {
 		return Object.entries(map || {})
@@ -113,6 +151,18 @@
 		else root.style.removeProperty("--erp-card-color");
 		if (c2) root.style.setProperty("--erp-card-color-2", c2);
 		else root.style.removeProperty("--erp-card-color-2");
+
+		// Versión legible de las cifras para cada modo (el CSS escoge según data-theme).
+		const inks = {
+			"--erp-card-ink-light": c1 && readable(c1, LIGHT_CARD),
+			"--erp-card-ink-light-2": c2 && readable(c2, LIGHT_CARD),
+			"--erp-card-ink-dark": c1 && readable(c1, darkCard(cfg)),
+			"--erp-card-ink-dark-2": c2 && readable(c2, darkCard(cfg)),
+		};
+		Object.entries(inks).forEach(([name, value]) => {
+			if (value) root.style.setProperty(name, value);
+			else root.style.removeProperty(name);
+		});
 	}
 
 	function apply(cfg) {
@@ -159,6 +209,12 @@
 			const rotation = (cards.rotation || []).map(color).filter(Boolean);
 			return rotation.length ? rotation[i % rotation.length] : own;
 		},
+		// Versión legible de cardColor para texto e íconos, según el modo actual del usuario.
+		cardInk(i, own) {
+			const c = this.cardColor(i, own);
+			return readable(c, isDark() ? darkCard(current) : LIGHT_CARD);
+		},
+		readable,
 		// Vuelve a leer la configuración del servidor y la aplica (lo usa la pantalla de configuración).
 		refresh() {
 			return frappe

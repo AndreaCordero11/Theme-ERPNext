@@ -228,7 +228,7 @@ html.erp-dock-gray #desk-dock .dock-item { --g1: #9ca3af; --g2: #4b5563; }
 .layout-main-section .number-widget-box .widget-title * { color: var(--text-muted) !important; font-weight: 500 !important; font-size: 13px !important; }
 .layout-main-section .number-widget-box .number {
   font-size: 30px !important; font-weight: 800 !important; letter-spacing: -.5px;
-  background: linear-gradient(90deg, var(--n1, #60a5fa), var(--n2, #a78bfa));
+  background: linear-gradient(90deg, var(--n1-ink, var(--n1, #60a5fa)), var(--n2-ink, var(--n2, #a78bfa)));
   -webkit-background-clip: text; background-clip: text;
   color: transparent !important; -webkit-text-fill-color: transparent;
   display: inline-block;
@@ -315,6 +315,16 @@ html.erp-cards-single .layout-main-section .number-widget-box {
 }
 
 /* "Neutro": tarjetas sin tinte ni resplandor; el hover usa un gris; cifras del color del texto */
+/* Cifras legibles: con un color muy claro (en modo claro) o muy oscuro (en modo oscuro) la cifra
+   usa una versión ajustada del color (--erp-card-ink-*, la calcula erpnext_theme.bundle.js).
+   El tinte y el resplandor de la tarjeta siguen con el color escogido. */
+:root { --erp-card-ink: var(--erp-card-ink-light); --erp-card-ink-2: var(--erp-card-ink-light-2); }
+[data-theme="dark"] { --erp-card-ink: var(--erp-card-ink-dark); --erp-card-ink-2: var(--erp-card-ink-dark-2); }
+html.erp-cards-module .layout-main-section .number-widget-box,
+html.erp-cards-single .layout-main-section .number-widget-box {
+  --n1-ink: var(--erp-card-ink, var(--n1));
+  --n2-ink: var(--erp-card-ink-2, var(--n2));
+}
 html.erp-cards-neutral .layout-main-section .ce-block:nth-child(n) .widget { --cc: #64748b; }
 html.erp-cards-neutral .layout-main-section .number-widget-box { --n1: #64748b !important; --n2: #64748b !important; }
 html.erp-cards-neutral .layout-main-section .ce-block .widget:not(.custom-block-widget-box):not(.skeleton-card) {

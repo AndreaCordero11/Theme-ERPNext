@@ -62,6 +62,29 @@ const tema_tonos = (marca, tarjetaOscura) => ({
 	color_acento_suave: tema_mix(marca, "#ffffff", 0.45),
 	color_acento_fondo: tema_mix(marca, tarjetaOscura || "#121722", 0.28),
 });
+// Versión legible de un color sobre un fondo (contraste 4.5:1), igual que erpnext_theme.bundle.js.
+function tema_readable(hex, bg) {
+	const lum = (c) =>
+		c
+			.map((v) => {
+				v /= 255;
+				return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+			})
+			.reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+	const ratio = (a, b) => {
+		const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+		return (x + 0.05) / (y + 0.05);
+	};
+	const c = tema_rgb(hex);
+	const b = tema_rgb(bg);
+	if (!c || !b) return hex;
+	const target = lum(b) > 0.4 ? [0, 0, 0] : [255, 255, 255];
+	for (let w = 0; w <= 1.0001; w += 0.05) {
+		const m = c.map((v, i) => v * (1 - w) + target[i] * w);
+		if (ratio(m, b) >= 4.5) return w === 0 ? hex : tema_hex(m);
+	}
+	return tema_hex(target);
+}
 const tema_ok = (v, fallback) => (TEMA_HEX.test(v || "") ? v : fallback);
 
 frappe.ui.form.on("Configuracion Tema ERPNext", {
@@ -372,7 +395,8 @@ function tema_render_preview(frm) {
 		.map(([t, n], i) => {
 			const c = cardColor(i);
 			const fondo = c ? `linear-gradient(180deg, ${tema_mix(c, card, 0.08)}, ${card})` : card;
-			const cifra = c || heading;
+			// La cifra se ajusta para que se lea en el modo de la vista previa (como en el sitio).
+			const cifra = c ? tema_readable(c, card) : heading;
 			const glow = c
 				? `<span class="pv-glow" style="background:radial-gradient(closest-side, ${tema_mix(c, card, 0.3)}, transparent)"></span>`
 				: "";
@@ -508,12 +532,16 @@ function tema_rotacion(d) {
 	return list.length ? list : TEMA_ROTACION.slice();
 }
 
-// Abre el selector de color del navegador y devuelve el color escogido.
-function tema_pick_color(initial, onPick) {
+// Abre el selector de color del navegador junto al elemento en que se hizo clic (anchor)
+// y devuelve el color escogido.
+function tema_pick_color(initial, onPick, anchor) {
 	const input = document.createElement("input");
 	input.type = "color";
 	input.value = TEMA_HEX.test(initial || "") ? initial : "#3b82f6";
-	input.style.cssText = "position:fixed;left:-100px;top:0;opacity:0";
+	const r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+	input.style.cssText = r
+		? `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;opacity:0;pointer-events:none;border:0;padding:0`
+		: "position:fixed;left:50%;top:40%;width:1px;height:1px;opacity:0;pointer-events:none";
 	document.body.appendChild(input);
 	input.addEventListener("change", () => {
 		onPick(input.value.toLowerCase());
@@ -576,7 +604,9 @@ function tema_render_pickers(frm) {
 		$m.find(".tp-dot").on("click", function () {
 			tema_set(frm, "color_marca", $(this).attr("data-c"));
 		});
-		$m.find(".tp-plus").on("click", () => tema_pick_color(marca, (c) => tema_set(frm, "color_marca", c)));
+		$m.find(".tp-plus").on("click", (e) =>
+			tema_pick_color(marca, (c) => tema_set(frm, "color_marca", c), e.currentTarget)
+		);
 		$m.find(".tp-hex").on("change", function () {
 			let v = String($(this).val() || "").trim().toLowerCase();
 			if (v && v[0] !== "#") v = "#" + v;
@@ -649,11 +679,15 @@ function tema_render_pickers(frm) {
 		$r.find(".tp-chip").on("click", function (e) {
 			if ($(e.target).attr("data-del") !== undefined) return;
 			const i = +$(this).attr("data-i");
-			tema_pick_color(list[i], (c) => {
-				const arr = list.slice();
-				arr[i] = c;
-				save(arr);
-			});
+			tema_pick_color(
+				list[i],
+				(c) => {
+					const arr = list.slice();
+					arr[i] = c;
+					save(arr);
+				},
+				this
+			);
 		});
 		$r.find("[data-del]").on("click", function (e) {
 			e.stopPropagation();
@@ -661,8 +695,8 @@ function tema_render_pickers(frm) {
 			arr.splice(+$(this).attr("data-del"), 1);
 			save(arr);
 		});
-		$r.find(".tp-chip-plus").on("click", () =>
-			tema_pick_color(marca, (c) => save(list.concat([c])))
+		$r.find(".tp-chip-plus").on("click", (e) =>
+			tema_pick_color(marca, (c) => save(list.concat([c])), e.currentTarget)
 		);
 		$r.find("[data-reset]").on("click", () => tema_set(frm, "colores_rotacion", ""));
 		// Arrastrar para cambiar el orden

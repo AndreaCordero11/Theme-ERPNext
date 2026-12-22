@@ -101,3 +101,10 @@ mit
   Exportar/Importar.
 - `window.erpnextTheme.cardColor(i, propio)`: color que le toca a la tarjeta número *i* según el
   tema, para bloques HTML personalizados que quieran seguir el estilo.
+
+## Versión 3.1.1
+
+- **Cifras legibles**: con un color de tarjetas muy claro (en modo claro) o muy oscuro (en modo
+  oscuro), la cifra se oscurece o aclara sola hasta que se lea. El tinte de la tarjeta no cambia.
+  `window.erpnextTheme.cardInk(i, propio)` da esa versión legible para bloques HTML.
+- El selector de color se abre junto al botón en que se hizo clic.
