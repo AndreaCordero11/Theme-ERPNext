@@ -1,0 +1,21 @@
+[project]
+name = "erpnext_theme"
+authors = [
+    { name = "Andrea Cordero", email = "amolina@amytech.com.co"}
+]
+description = "Tema visual para ERPNext v16, Frappe HR y Framework"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = [
+    # "frappe~=16.0.0" # Installed and managed by bench.
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.dev-dependencies]
+
+[tool.frappe-cloud]
+apt-dependencies = []
