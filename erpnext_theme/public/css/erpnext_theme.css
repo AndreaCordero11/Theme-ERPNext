@@ -21,7 +21,7 @@
      4. Barra de íconos: color por módulo    (lo genera erpnext_theme.js)
      5. Menú lateral
      6. Workspaces: títulos, tarjetas y bloques personalizados
-     7. Workspaces: efectos en las tarjetas  [erp-no-cards]
+     7. Workspaces: efectos en las tarjetas  [erp-no-cards, erp-cards-…]
      8. Botones (modo oscuro)                [erp-no-palette]
      9. Campos (modo oscuro)                 [erp-no-palette]
     10. Listas y formularios                 [erp-no-lists]
@@ -240,8 +240,9 @@ html.erp-has-brand-logo #desk-dock .dock-logo .header-logo > * { display: none !
 
 /* =====================================================================
    7. Workspaces: efectos de color en las tarjetas
-   Cada tarjeta toma un color (--cc) en rotación según su posición en el workspace; las tarjetas
-   de números usan el color de su cifra (--n1). Efectos: tinte de fondo, resplandor en la esquina
+   Por defecto cada tarjeta toma un color (--cc) en rotación según su posición en el workspace;
+   las tarjetas de números usan el color de su cifra (--n1). El estilo se cambia en la
+   configuración ("Color de las tarjetas"): reglas al final de esta sección. Efectos: tinte de fondo, resplandor en la esquina
    y hover de color. No aplica a los bloques HTML personalizados.
    ===================================================================== */
 :where(html:not(.erp-no-cards)) .layout-main-section .ce-block:nth-child(8n+1) .widget { --cc: #ef4444; } /* rojo */
@@ -282,6 +283,38 @@ html.erp-has-brand-logo #desk-dock .dock-logo .header-logo > * { display: none !
 }
 /* Las gráficas no se mueven al pasar el mouse (para no estorbar al usar sus filtros) */
 [data-theme]:where(:not(.erp-no-cards)) .layout-main-section .ce-block .widget.dashboard-widget-box:hover { transform: none; }
+
+/* ---- Estilo de color (Configuración → "Color de las tarjetas") ----
+   erpnext_theme.js pone en <html> una de estas clases y el color en --erp-card-color(-2).
+   Sin clase = "Rotación de colores" (las 8 reglas de arriba). */
+
+/* "Un color por módulo" y "Un solo color": todas las tarjetas con el mismo color; las cifras
+   de las tarjetas de números también (ganan a las reglas de color por título de la sección 6). */
+html.erp-cards-module .layout-main-section .ce-block:nth-child(n) .widget,
+html.erp-cards-single .layout-main-section .ce-block:nth-child(n) .widget {
+  --cc: var(--erp-card-color, var(--erp-accent, #3b82f6));
+}
+html.erp-cards-module .layout-main-section .number-widget-box,
+html.erp-cards-single .layout-main-section .number-widget-box {
+  --n1: var(--erp-card-color, var(--erp-accent, #3b82f6)) !important;
+  --n2: var(--erp-card-color-2, var(--erp-card-color, var(--erp-accent-strong, #2563eb))) !important;
+}
+
+/* "Neutro": tarjetas sin tinte ni resplandor; el hover usa un gris; cifras del color del texto */
+html.erp-cards-neutral .layout-main-section .ce-block:nth-child(n) .widget { --cc: #64748b; }
+html.erp-cards-neutral .layout-main-section .number-widget-box { --n1: #64748b !important; --n2: #64748b !important; }
+html.erp-cards-neutral .layout-main-section .ce-block .widget:not(.custom-block-widget-box):not(.skeleton-card) {
+  background: var(--card-bg) !important;
+}
+[data-theme="dark"]:where(:not(.erp-no-palette)).erp-cards-neutral .layout-main-section .ce-block .widget:not(.custom-block-widget-box):not(.skeleton-card) {
+  background: linear-gradient(180deg, var(--erp-card-top), var(--erp-card-bottom)) !important;
+}
+html.erp-cards-neutral .layout-main-section .ce-block .widget:not(.custom-block-widget-box):not(.skeleton-card)::after { display: none; }
+html.erp-cards-neutral .layout-main-section .number-widget-box .number {
+  background: none !important;
+  color: var(--heading-color, var(--text-color)) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
 
 
 /* =====================================================================

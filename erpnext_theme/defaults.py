@@ -90,3 +90,15 @@ MODULE_COLORS = [
 	("Geo", "", "#4ade80", "#15803d"),
 	("Sistema", "System", "#64748b", "#1e293b"),
 ]
+
+
+# Color de las tarjetas de los workspaces: opción del campo "Estilo" → clase que se pone en <html>.
+# "Rotación de colores" no pone clase: es el comportamiento original del CSS (sección 7).
+CARD_STYLES = {
+	"Rotación de colores": "",
+	"Un color por módulo": "erp-cards-module",
+	"Un solo color": "erp-cards-single",
+	"Neutro": "erp-cards-neutral",
+}
+DEFAULT_CARD_STYLE = "Rotación de colores"
+DEFAULT_CARD_COLOR = "#3b82f6"

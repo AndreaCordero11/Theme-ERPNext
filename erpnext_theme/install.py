@@ -31,6 +31,14 @@ def ensure_defaults():
 		doc.inicializado = 1
 		changed = True
 
+	# Campos agregados después de la primera instalación: se llenan solo si están vacíos.
+	if not doc.get("estilo_tarjetas"):
+		doc.estilo_tarjetas = defaults.DEFAULT_CARD_STYLE
+		changed = True
+	if not doc.get("color_tarjetas"):
+		doc.color_tarjetas = defaults.DEFAULT_CARD_COLOR
+		changed = True
+
 	if changed:
 		doc.flags.ignore_permissions = True
 		doc.save()
@@ -59,6 +67,8 @@ def reset_defaults(what="todo"):
 	if what == "todo":
 		for field, _cls in defaults.TOGGLES:
 			doc.set(field, 1)
+		doc.estilo_tarjetas = defaults.DEFAULT_CARD_STYLE
+		doc.color_tarjetas = defaults.DEFAULT_CARD_COLOR
 	doc.inicializado = 1
 	doc.save()
 	return True

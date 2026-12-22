@@ -54,7 +54,14 @@ def build_config(doc=None):
 			}
 		)
 
+	style = get("estilo_tarjetas", defaults.DEFAULT_CARD_STYLE) or defaults.DEFAULT_CARD_STYLE
+	cards = {
+		"style": defaults.CARD_STYLES.get(style, ""),
+		"color": clean_color(get("color_tarjetas"), defaults.DEFAULT_CARD_COLOR),
+	}
+
 	return {
+		"cards": cards,
 		"palette": {k: v for k, v in palette.items() if k not in defaults.ACCENT_VARS},
 		"accent": {k: v for k, v in palette.items() if k in defaults.ACCENT_VARS},
 		"off": toggles_off,

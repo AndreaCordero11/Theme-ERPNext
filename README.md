@@ -41,8 +41,20 @@ imagen con fondo transparente.
 | `erpnext_theme/tema_erpnext/doctype/` | La pantalla de configuración y su tabla de colores de módulos. |
 | `erpnext_theme/hooks.py` | Registra todo lo anterior en ERPNext y el ícono de la pantalla de apps. |
 
-Para cambiar algo que no está en la configuración (por ejemplo, el color de la cifra de una
-tarjeta de números o la paleta de las tarjetas), se edita el CSS: secciones 6 y 7.
+#### Color de las tarjetas
+
+En la configuración, sección **Color de las tarjetas**, el campo **Estilo** define cómo se pintan las
+tarjetas de los workspaces:
+
+| Estilo | Cómo se ve |
+| --- | --- |
+| Rotación de colores | Cada tarjeta con un color distinto según su posición (el diseño original). |
+| Un color por módulo | Todas las tarjetas de un workspace con el color de su módulo (tabla de la barra de íconos). |
+| Un solo color | Todas las tarjetas del sistema con el color que se escoja. |
+| Neutro | Sin color en las tarjetas; las cifras en el color del texto. |
+
+Para cambiar algo que no está en la configuración (por ejemplo, los 8 colores de la rotación o el
+color de la cifra de una tarjeta de números por título), se edita el CSS: secciones 6 y 7.
 
 #### Instalación en Frappe Cloud
 
