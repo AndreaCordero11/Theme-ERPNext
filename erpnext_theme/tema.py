@@ -15,6 +15,20 @@ def clean_color(value, fallback):
 	return value if HEX.match(value) else fallback
 
 
+def clean_rotation(value):
+	"""Lista de colores de la rotación: acepta texto separado por comas o una lista; solo #RRGGBB."""
+	if isinstance(value, str):
+		value = value.split(",")
+	if not isinstance(value, (list, tuple)):
+		return []
+	out = []
+	for v in value:
+		v = (v or "").strip().lower() if isinstance(v, str) else ""
+		if re.match(r"^#[0-9a-f]{6}$", v):
+			out.append(v)
+	return out[: defaults.MAX_ROTATION]
+
+
 def clean_label(value):
 	# Solo texto plano de una línea; el JS lo escapa al armar el selector CSS.
 	return re.sub(r"[\r\n\t]", " ", (value or "").strip())[:140]
@@ -62,6 +76,10 @@ def build_config(doc=None):
 		# "Un solo color" sin color propio usa el color de marca.
 		"color": clean_color(get("color_tarjetas"), brand),
 	}
+	# Rotación: solo se manda si el usuario escogió sus colores (si no, la hace el CSS original).
+	rotation = clean_rotation(get("colores_rotacion"))
+	if rotation and rotation != defaults.DEFAULT_ROTATION:
+		cards["rotation"] = rotation
 	icons = get("estilo_iconos", defaults.DEFAULT_ICON_STYLE) or defaults.DEFAULT_ICON_STYLE
 	radius = defaults.RADIUS.get(get("esquinas", defaults.DEFAULT_RADIUS), defaults.RADIUS[defaults.DEFAULT_RADIUS])
 
@@ -142,6 +160,8 @@ def _clean_values(data):
 		elif df.fieldtype == "Select":
 			if value not in (df.options or "").split("\n"):
 				continue
+		elif field == "colores_rotacion":
+			value = ",".join(clean_rotation(value))
 		elif df.fieldtype == "Check":
 			value = 1 if value in (1, "1", True) else 0
 		out[field] = value

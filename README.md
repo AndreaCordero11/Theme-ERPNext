@@ -90,3 +90,14 @@ navegadores toman la versión nueva sin tener que borrar la caché.
 #### License
 
 mit
+
+## Novedades de la versión 3.1
+
+- **Selectores visuales** en la pestaña General: el color de marca se escoge con bolitas de color
+  (y "+" para uno personalizado); el color de las tarjetas, los íconos de la barra, las esquinas y el
+  modo de los usuarios nuevos se escogen con botones con dibujito en lugar de listas desplegables.
+- **Colores de la rotación**: con "Rotación de colores" se escogen cuántos colores rotan (1 a 12),
+  cuáles y en qué orden (arrastrando). Vacío = los 8 originales. Se guarda en los temas y se va en
+  Exportar/Importar.
+- `window.erpnextTheme.cardColor(i, propio)`: color que le toca a la tarjeta número *i* según el
+  tema, para bloques HTML personalizados que quieran seguir el estilo.

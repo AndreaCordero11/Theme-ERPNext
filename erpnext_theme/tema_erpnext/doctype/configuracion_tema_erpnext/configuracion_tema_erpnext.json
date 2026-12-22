@@ -11,16 +11,23 @@
   "selector_temas",
   "tema",
   "sec_marca",
+  "selector_marca",
   "color_marca",
   "calcular_tonos",
   "col_marca",
   "vista_previa",
   "sec_tarjetas",
+  "selector_tarjetas",
   "estilo_tarjetas",
   "color_tarjetas",
+  "selector_rotacion",
+  "colores_rotacion",
   "col_tarjetas",
+  "selector_iconos",
   "estilo_iconos",
+  "selector_esquinas",
   "esquinas",
+  "selector_modo",
   "modo_usuarios_nuevos",
   "tab_iconos",
   "sec_modulos",
@@ -100,18 +107,24 @@
    "label": "2. Color de marca"
   },
   {
+   "fieldname": "selector_marca",
+   "fieldtype": "HTML",
+   "label": "Color de marca"
+  },
+  {
    "fieldname": "color_marca",
    "fieldtype": "Color",
    "label": "Color principal",
    "default": "#3b82f6",
-   "description": "El color de la empresa. Se usa en botones, opción activa del menú, selección y, según el estilo, en tarjetas e íconos."
+   "description": "El color de la empresa. Se usa en botones, opción activa del menú, selección y, según el estilo, en tarjetas e íconos.",
+   "hidden": 1
   },
   {
    "fieldname": "calcular_tonos",
    "fieldtype": "Check",
    "label": "Calcular los tonos automáticamente",
    "default": "1",
-   "description": "Calcula a partir del color principal los tonos de botones, opción activa y selección (pestaña Avanzado). Apágalo para escogerlos uno por uno."
+   "description": "Con un solo color se sacan las variantes de botones, opción activa y selección. Apágalo para escogerlas una por una en la pestaña Avanzado."
   },
   {
    "fieldname": "col_marca",
@@ -129,12 +142,18 @@
    "description": "Cómo se pintan las tarjetas de los workspaces y la barra de íconos."
   },
   {
+   "fieldname": "selector_tarjetas",
+   "fieldtype": "HTML",
+   "label": "Color de las tarjetas"
+  },
+  {
    "fieldname": "estilo_tarjetas",
    "fieldtype": "Select",
    "label": "Color de las tarjetas",
    "default": "Rotación de colores",
    "options": "Rotación de colores\nUn color por módulo\nUn solo color\nNeutro",
-   "description": "Rotación de colores: cada tarjeta con un color según su posición.<br>Un color por módulo: las tarjetas de cada workspace con el color de su módulo.<br>Un solo color: todas con el mismo color (por defecto, el de marca).<br>Neutro: sin color; las cifras en el color del texto."
+   "description": "Rotación de colores: cada tarjeta con un color según su posición.<br>Un color por módulo: las tarjetas de cada workspace con el color de su módulo.<br>Un solo color: todas con el mismo color (por defecto, el de marca).<br>Neutro: sin color; las cifras en el color del texto.",
+   "hidden": 1
   },
   {
    "fieldname": "color_tarjetas",
@@ -144,8 +163,26 @@
    "description": "Vacío = el color de marca."
   },
   {
+   "fieldname": "selector_rotacion",
+   "fieldtype": "HTML",
+   "label": "Colores de la rotación",
+   "depends_on": "eval:doc.estilo_tarjetas==\"Rotación de colores\""
+  },
+  {
+   "fieldname": "colores_rotacion",
+   "fieldtype": "Small Text",
+   "label": "Colores de la rotación",
+   "hidden": 1,
+   "description": "Colores #RRGGBB separados por coma. Vacío = los 8 originales."
+  },
+  {
    "fieldname": "col_tarjetas",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "selector_iconos",
+   "fieldtype": "HTML",
+   "label": "Íconos de la barra"
   },
   {
    "fieldname": "estilo_iconos",
@@ -153,14 +190,26 @@
    "label": "Íconos de la barra",
    "default": "Un color por módulo",
    "options": "Un color por módulo\nColor de marca\nGris",
-   "description": "Un color por módulo: según la pestaña \"Barra de íconos\". Color de marca: todos del color principal. Gris: todos grises."
+   "description": "Un color por módulo: según la pestaña \"Barra de íconos\". Color de marca: todos del color principal. Gris: todos grises.",
+   "hidden": 1
+  },
+  {
+   "fieldname": "selector_esquinas",
+   "fieldtype": "HTML",
+   "label": "Esquinas"
   },
   {
    "fieldname": "esquinas",
    "fieldtype": "Select",
    "label": "Esquinas",
    "default": "Redondeadas",
-   "options": "Rectas\nRedondeadas\nMuy redondeadas"
+   "options": "Rectas\nRedondeadas\nMuy redondeadas",
+   "hidden": 1
+  },
+  {
+   "fieldname": "selector_modo",
+   "fieldtype": "HTML",
+   "label": "Modo de los usuarios nuevos"
   },
   {
    "fieldname": "modo_usuarios_nuevos",
@@ -168,7 +217,8 @@
    "label": "Modo de los usuarios nuevos",
    "default": "Claro",
    "options": "Claro\nOscuro\nAutomático",
-   "description": "Con qué modo empiezan los usuarios que se creen desde ahora. Cada usuario lo puede cambiar después."
+   "description": "Con qué modo empiezan los usuarios que se creen desde ahora. Cada usuario lo puede cambiar después.",
+   "hidden": 1
   },
   {
    "fieldname": "tab_iconos",
@@ -442,7 +492,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 16:00:00.000000",
+ "modified": "2026-12-22 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tema ERPNext",
  "name": "Configuracion Tema ERPNext",

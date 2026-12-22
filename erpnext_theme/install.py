@@ -102,6 +102,7 @@ def reset_defaults(what="todo"):
 			doc.set(field, 1)
 		doc.estilo_tarjetas = defaults.DEFAULT_CARD_STYLE
 		doc.color_tarjetas = None
+		doc.colores_rotacion = None
 		doc.color_marca = defaults.DEFAULT_BRAND
 		doc.calcular_tonos = 0
 		doc.estilo_iconos = defaults.DEFAULT_ICON_STYLE

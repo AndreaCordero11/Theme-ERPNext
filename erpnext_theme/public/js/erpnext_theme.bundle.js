@@ -5,6 +5,7 @@
 //   - Color de las tarjetas: pone en <html> la clase del estilo (erp-cards-…) y el color en
 //     --erp-card-color; con "Un color por módulo" el color cambia al cambiar de workspace.
 //   - Logo: pone el logo de Navbar Settings arriba de la barra (si está encendido y hay logo).
+//   - Colores de la rotación: si el usuario escogió los suyos, reemplazan los 8 del CSS.
 //   - Marca y esquinas: --erp-brand y --erp-radius; estilo de íconos: clase erp-dock-… en <html>.
 // La configuración llega en frappe.boot.erpnext_theme (ver erpnext_theme/tema.py).
 (function () {
@@ -49,6 +50,18 @@
 				.join(", ");
 			parts.push(`${selector} { --g1: ${g1}; --g2: ${g2}; }`);
 		});
+		// Colores de la rotación escogidos por el usuario (solo con "Rotación de colores").
+		// Reemplazan los 8 del CSS: cada tarjeta toma el color de su posición y la lista vuelve a empezar.
+		const cards = cfg.cards || {};
+		const rotation = (cards.rotation || []).map(color).filter(Boolean);
+		if (!cards.style && rotation.length) {
+			const n = rotation.length;
+			rotation.forEach((c, i) => {
+				parts.push(
+					`html:not(.erp-no-cards) .layout-main-section .ce-block:nth-child(${n}n+${i + 1}) .widget { --cc: ${c}; }`
+				);
+			});
+		}
 		return parts.join("\n");
 	}
 
@@ -132,6 +145,20 @@
 
 	window.erpnextTheme = {
 		apply,
+		// Color que le toca a la tarjeta número i (desde 0) con la configuración actual, para
+		// bloques HTML personalizados (p. ej. "Accesos Ventas"). own = su color propio.
+		cardColor(i, own) {
+			const cards = current.cards || {};
+			const root = document.documentElement;
+			if (root.classList.contains("erp-no-cards")) return own;
+			if (cards.style === "erp-cards-neutral") return "#64748b";
+			if (cards.style === "erp-cards-module" || cards.style === "erp-cards-single") {
+				const v = getComputedStyle(root).getPropertyValue("--erp-card-color").trim();
+				return color(v) || color(cards.color) || own;
+			}
+			const rotation = (cards.rotation || []).map(color).filter(Boolean);
+			return rotation.length ? rotation[i % rotation.length] : own;
+		},
 		// Vuelve a leer la configuración del servidor y la aplica (lo usa la pantalla de configuración).
 		refresh() {
 			return frappe

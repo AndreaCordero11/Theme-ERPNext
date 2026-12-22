@@ -101,6 +101,11 @@ CARD_STYLES = {
 	"Neutro": "erp-cards-neutral",
 }
 DEFAULT_CARD_STYLE = "Rotación de colores"
+
+# Colores de la rotación original (los del CSS, sección 7). El campo "colores_rotacion" guarda
+# los que escoja el usuario separados por coma; vacío = estos.
+DEFAULT_ROTATION = ["#ef4444", "#f97316", "#ec4899", "#22c55e", "#3b82f6", "#8b5cf6", "#64748b", "#0d9488"]
+MAX_ROTATION = 12
 DEFAULT_CARD_COLOR = "#3b82f6"
 
 
@@ -212,7 +217,7 @@ THEME_DOCTYPE = "Tema Predefinido"
 
 # Campos que se guardan en un tema y que se exportan/importan (además de la tabla de módulos).
 CAMPOS_TEMA = (
-	["color_marca", "calcular_tonos", "estilo_tarjetas", "color_tarjetas", "estilo_iconos", "esquinas"]
+	["color_marca", "calcular_tonos", "estilo_tarjetas", "color_tarjetas", "colores_rotacion", "estilo_iconos", "esquinas"]
 	+ [field for field, _var, _default in PALETTE]
 	+ [field for field, _cls in TOGGLES]
 )

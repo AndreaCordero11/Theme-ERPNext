@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 
 from erpnext_theme.colores import tonos_de_marca
-from erpnext_theme.tema import HEX, clean_label
+from erpnext_theme.tema import HEX, clean_label, clean_rotation
 
 
 class ConfiguracionTemaERPNext(Document):
@@ -27,6 +27,9 @@ class ConfiguracionTemaERPNext(Document):
 			if key in seen:
 				frappe.throw(_("El módulo {0} está repetido.").format(frappe.bold(row.modulo)))
 			seen.add(key)
+
+		# Colores de la rotación: solo #RRGGBB, máximo 12; vacío = los originales.
+		self.colores_rotacion = ",".join(clean_rotation(self.get("colores_rotacion"))) or None
 
 		# Tonos de acento calculados desde el color de marca
 		if self.get("calcular_tonos") and self.get("color_marca"):

@@ -4,6 +4,10 @@
 // Pantalla de configuración del tema:
 //   - Selector de temas (tarjetas con los "Tema Predefinido"): un clic llena el formulario.
 //   - Vista previa en vivo: una mini pantalla de ERPNext que cambia mientras se editan los colores.
+//   - Selectores visuales (versión 3.1): bolitas de color de marca, botones con dibujito para
+//     tarjetas / íconos / esquinas / modo, y los colores de la rotación. Escriben en los campos
+//     ocultos color_marca, estilo_tarjetas, estilo_iconos, esquinas, modo_usuarios_nuevos y
+//     colores_rotacion (los mismos que se guardan, exportan e importan).
 //   - Botones: Tema → Guardar como tema nuevo / Exportar / Importar; Restablecer.
 
 const TEMA_PREVIEW_FIELDS = [
@@ -11,6 +15,7 @@ const TEMA_PREVIEW_FIELDS = [
 	"calcular_tonos",
 	"estilo_tarjetas",
 	"color_tarjetas",
+	"colores_rotacion",
 	"estilo_iconos",
 	"esquinas",
 	"color_acento",
@@ -29,6 +34,14 @@ const TEMA_PREVIEW_FIELDS = [
 ];
 const TEMA_RADIUS = { Rectas: 6, Redondeadas: 14, "Muy redondeadas": 20 };
 const TEMA_HEX = /^#[0-9a-fA-F]{6}$/;
+// Los 8 colores originales de la rotación (los mismos de defaults.DEFAULT_ROTATION y del CSS).
+const TEMA_ROTACION = ["#ef4444", "#f97316", "#ec4899", "#22c55e", "#3b82f6", "#8b5cf6", "#64748b", "#0d9488"];
+const TEMA_MAX_ROTACION = 12;
+// Bolitas del color de marca
+const TEMA_SWATCHES = [
+	"#dc2626", "#ea580c", "#d97706", "#16a34a", "#0d9488", "#0284c7",
+	"#2563eb", "#4f46e5", "#7c3aed", "#db2777", "#4b5563", "#111827",
+];
 
 // ---------- utilidades de color (las mismas reglas que erpnext_theme/colores.py) ----------
 const tema_rgb = (hex) => {
@@ -84,6 +97,7 @@ frappe.ui.form.on("Configuracion Tema ERPNext", {
 		frm.add_custom_button(__("Importar"), () => tema_import(frm), __("Tema"));
 
 		tema_render_selector(frm);
+		tema_render_pickers(frm);
 		tema_render_preview(frm);
 	},
 
@@ -113,6 +127,7 @@ frappe.ui.form.on("Color Modulo Dock", {
 
 // Con "Calcular los tonos" encendido, los acentos siguen al color de marca (como lo hace el servidor).
 function tema_update_tones(frm) {
+	tema_render_pickers(frm);
 	const marca = frm.doc.color_marca;
 	if (frm.doc.calcular_tonos && TEMA_HEX.test(marca || "")) {
 		const tonos = tema_tonos(marca, frm.doc.color_tarjeta);
@@ -220,6 +235,7 @@ async function tema_apply(frm, name) {
 	frm.dirty();
 	frm.refresh_fields();
 	tema_render_selector(frm);
+	tema_render_pickers(frm);
 	tema_render_preview(frm);
 	frappe.show_alert({
 		message: __("Tema «{0}» aplicado en la pantalla. Revisa la vista previa y dale Guardar.", [name]),
@@ -312,7 +328,7 @@ function tema_render_preview(frm) {
 	// Color de cada tarjeta según el estilo
 	const ventas = (d.colores_modulos || []).find((r) => ["Ventas", "Selling"].includes(r.modulo));
 	const ventasColor = tema_ok(ventas && ventas.color_claro, "#60a5fa");
-	const rotacion = ["#ef4444", "#f97316", "#ec4899", "#22c55e"];
+	const rotacion = tema_rotacion(d);
 	const efectos = d.activar_efectos_tarjetas !== 0;
 	const cardColor = (i) => {
 		if (!efectos) return null;
@@ -436,3 +452,290 @@ function tema_render_preview(frm) {
 		tema_render_preview(frm);
 	});
 }
+
+// ---------------------------------------------------------------------------------------------
+// Selectores visuales (en lugar de las listas desplegables)
+// ---------------------------------------------------------------------------------------------
+const TEMA_PICKER_CSS = `
+	.tp-lbl { font-size:13px; font-weight:600; color:var(--heading-color, var(--text-color)); margin:0 0 8px; }
+	.tp-help { font-size:12px; color:var(--text-muted); margin:6px 0 0; }
+	.tp-sw { display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
+	.tp-dot { width:28px; height:28px; border-radius:50%; border:2px solid var(--card-bg); cursor:pointer; position:relative;
+		box-shadow:0 0 0 1px var(--border-color); padding:0; transition:transform .1s; }
+	.tp-dot:hover { transform:scale(1.1); }
+	.tp-dot.on { box-shadow:0 0 0 2px var(--card-bg), 0 0 0 4px var(--text-color); }
+	.tp-dot.on::after { content:"✓"; color:#fff; font-size:14px; font-weight:700; position:absolute; inset:0;
+		display:flex; align-items:center; justify-content:center; text-shadow:0 0 2px #0006; }
+	.tp-plus { width:28px; height:28px; border-radius:50%; border:2px dashed var(--gray-400, #b9c0c7); display:flex;
+		align-items:center; justify-content:center; color:var(--text-muted); font-size:17px; cursor:pointer; background:none; padding:0; }
+	.tp-hex { font-family:var(--font-family-monospace, monospace); font-size:12px; width:86px; border:1px solid var(--border-color);
+		background:var(--control-bg); color:var(--text-color); border-radius:6px; padding:4px 8px; margin-left:4px; }
+	.tp-tones { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+	.tp-tone { display:flex; flex-direction:column; align-items:center; font-size:10.5px; color:var(--text-muted); gap:4px; }
+	.tp-tone i { width:46px; height:22px; border-radius:6px; display:block; border:1px solid #0001; }
+	.tp-opts { display:flex; gap:10px; flex-wrap:wrap; }
+	.tp-opt { border:1.5px solid var(--border-color); border-radius:10px; padding:9px 8px; min-width:104px; flex:0 0 auto;
+		text-align:center; font-size:12px; color:var(--text-color); background:var(--card-bg); cursor:pointer; transition:border-color .15s; }
+	.tp-opt:hover { border-color:var(--gray-500); }
+	.tp-opt.on { border-color:var(--tp-brand); background:color-mix(in srgb, var(--tp-brand) 9%, var(--card-bg));
+		color:color-mix(in srgb, var(--tp-brand) 75%, var(--text-color)); font-weight:600; }
+	.tp-pv { height:36px; display:flex; gap:4px; justify-content:center; align-items:center; margin-bottom:6px; }
+	.tp-pv .c { width:16px; height:22px; border-radius:4px; display:block; }
+	.tp-pv .ic { width:18px; height:18px; border-radius:5px; display:block; }
+	.tp-pv .rad { width:38px; height:26px; border:2px solid var(--gray-500, #9ca3af); display:block; background:var(--control-bg); }
+	.tp-pv .mode { width:40px; height:26px; border-radius:6px; border:1px solid var(--border-color); display:block; }
+	.tp-rot { background:var(--subtle-fg, #fafafa); border:1px dashed var(--border-color); border-radius:10px; padding:12px 14px; }
+	.tp-chips { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+	.tp-chip { width:32px; height:32px; border-radius:8px; position:relative; cursor:grab; border:1px solid #0001; }
+	.tp-chip.drag { opacity:.4; }
+	.tp-chip b { position:absolute; top:-6px; right:-6px; width:16px; height:16px; border-radius:50%; background:var(--card-bg);
+		border:1px solid var(--border-color); font-size:10px; color:var(--text-muted); display:none; align-items:center;
+		justify-content:center; cursor:pointer; font-weight:400; }
+	.tp-chip:hover b { display:flex; }
+	.tp-chip-plus { width:32px; height:32px; border-radius:8px; }
+	.tp-count { font-size:12px; color:var(--text-muted); margin-left:6px; }
+	.tp-note { font-size:11.5px; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:6px;
+		padding:5px 10px; margin-top:10px; display:inline-block; }
+	.tp-link { font-size:12px; color:var(--text-muted); text-decoration:underline; cursor:pointer; margin-left:10px; }
+	.tp-block { margin-bottom:18px; }
+`;
+
+function tema_rotacion(d) {
+	const list = String(d.colores_rotacion || "")
+		.split(",")
+		.map((x) => x.trim().toLowerCase())
+		.filter((x) => TEMA_HEX.test(x));
+	return list.length ? list : TEMA_ROTACION.slice();
+}
+
+// Abre el selector de color del navegador y devuelve el color escogido.
+function tema_pick_color(initial, onPick) {
+	const input = document.createElement("input");
+	input.type = "color";
+	input.value = TEMA_HEX.test(initial || "") ? initial : "#3b82f6";
+	input.style.cssText = "position:fixed;left:-100px;top:0;opacity:0";
+	document.body.appendChild(input);
+	input.addEventListener("change", () => {
+		onPick(input.value.toLowerCase());
+		input.remove();
+	});
+	input.addEventListener("blur", () => setTimeout(() => input.remove(), 300));
+	input.click();
+}
+
+function tema_set(frm, field, value) {
+	if (frm.doc[field] === value) return;
+	frm.set_value(field, value);
+}
+
+function tema_options(field, current, options) {
+	return `<div class="tp-opts">${options
+		.map(
+			([value, label, pv]) =>
+				`<div class="tp-opt ${current === value ? "on" : ""}" data-field="${field}" data-value="${frappe.utils.escape_html(value)}">
+					<div class="tp-pv">${pv}</div>${label}</div>`
+		)
+		.join("")}</div>`;
+}
+
+function tema_render_pickers(frm) {
+	const d = frm.doc;
+	const marca = tema_ok(d.color_marca, "#3b82f6");
+	const style = `<style>${TEMA_PICKER_CSS}</style>`;
+	const wrap = (name) => frm.fields_dict[name] && frm.fields_dict[name].$wrapper;
+	const bind = ($w) => {
+		$w.css("--tp-brand", marca);
+		$w.find(".tp-opt").on("click", function () {
+			tema_set(frm, $(this).attr("data-field"), $(this).attr("data-value"));
+		});
+	};
+	const bars = (colors, cls) => colors.map((c) => `<i class="${cls}" style="background:${c}"></i>`).join("");
+
+	// 1. Color de marca
+	const $m = wrap("selector_marca");
+	if ($m) {
+		const tonos = tema_tonos(marca, d.color_tarjeta);
+		const custom = !TEMA_SWATCHES.includes(marca.toLowerCase());
+		$m.html(`${style}<div class="tp-block">
+			<p class="tp-lbl">${__("Color de marca")}</p>
+			<div class="tp-sw">
+				${TEMA_SWATCHES.map(
+					(c) => `<button type="button" class="tp-dot ${c === marca.toLowerCase() ? "on" : ""}" data-c="${c}" style="background:${c}" title="${c}"></button>`
+				).join("")}
+				${custom ? `<button type="button" class="tp-dot on" data-c="${marca}" style="background:${marca}" title="${marca}"></button>` : ""}
+				<button type="button" class="tp-plus" title="${__("Otro color")}">+</button>
+				<input class="tp-hex" value="${marca}" maxlength="7" spellcheck="false">
+			</div>
+			<p class="tp-help">${__("Botones, opción activa del menú, selección y, según el estilo, tarjetas e íconos.")}</p>
+			<div class="tp-tones" title="${__("Variantes que se usan en la pantalla")}">
+				<span class="tp-tone"><i style="background:${d.color_acento || tonos.color_acento}"></i>${__("Botones")}</span>
+				<span class="tp-tone"><i style="background:${d.color_acento_fuerte || tonos.color_acento_fuerte}"></i>${__("Al pasar el mouse")}</span>
+				<span class="tp-tone"><i style="background:${d.color_acento_suave || tonos.color_acento_suave}"></i>${__("Opción activa")}</span>
+				<span class="tp-tone"><i style="background:${d.color_acento_fondo || tonos.color_acento_fondo}"></i>${__("Selección (oscuro)")}</span>
+			</div></div>`);
+		$m.find(".tp-dot").on("click", function () {
+			tema_set(frm, "color_marca", $(this).attr("data-c"));
+		});
+		$m.find(".tp-plus").on("click", () => tema_pick_color(marca, (c) => tema_set(frm, "color_marca", c)));
+		$m.find(".tp-hex").on("change", function () {
+			let v = String($(this).val() || "").trim().toLowerCase();
+			if (v && v[0] !== "#") v = "#" + v;
+			if (TEMA_HEX.test(v)) tema_set(frm, "color_marca", v);
+			else $(this).val(marca);
+		});
+		bind($m);
+	}
+
+	// 2. Color de las tarjetas
+	const $t = wrap("selector_tarjetas");
+	if ($t) {
+		const rot = tema_rotacion(d).slice(0, 4);
+		const ventas = (d.colores_modulos || []).find((r) => ["Ventas", "Selling"].includes(r.modulo));
+		const mod = tema_ok(ventas && ventas.color_claro, "#3b82f6");
+		const single = tema_ok(d.color_tarjetas, marca);
+		$t.html(`${style}<div class="tp-block"><p class="tp-lbl">${__("Color de las tarjetas")}</p>${tema_options(
+			"estilo_tarjetas",
+			d.estilo_tarjetas || "Rotación de colores",
+			[
+				["Rotación de colores", __("Rotación de colores"), bars(rot, "c")],
+				["Un color por módulo", __("Un color por módulo"), bars([mod, mod, mod, mod], "c")],
+				["Un solo color", __("Un solo color"), bars([single, single, single, single], "c")],
+				["Neutro", __("Neutro"), bars(["#d1d5db", "#d1d5db", "#d1d5db", "#d1d5db"], "c")],
+			]
+		)}</div>`);
+		bind($t);
+	}
+
+	// 3. Colores de la rotación
+	const $r = wrap("selector_rotacion");
+	if ($r) {
+		const list = tema_rotacion(d);
+		const original = !d.colores_rotacion;
+		const n = list.length;
+		// Las tarjetas se acomodan en filas de 2, 3, 4 o 6: si la cantidad divide la fila,
+		// cada columna queda del mismo color.
+		const stripes = [2, 3, 4, 6].includes(n);
+		$r.html(`${style}<div class="tp-block tp-rot">
+			<p class="tp-lbl">${__("Colores de la rotación")}
+				<span style="font-weight:400;color:var(--text-muted)">· ${__("se reparten en este orden y vuelven a empezar")}</span></p>
+			<div class="tp-chips">
+				${list
+					.map(
+						(c, i) =>
+							`<span class="tp-chip" draggable="true" data-i="${i}" style="background:${c}" title="${c} · ${__("clic para cambiar, arrastra para mover")}">${
+								n > 1 ? `<b data-del="${i}" title="${__("Quitar")}">×</b>` : ""
+							}</span>`
+					)
+					.join("")}
+				${n < TEMA_MAX_ROTACION ? `<button type="button" class="tp-plus tp-chip-plus" title="${__("Agregar color")}">+</button>` : ""}
+				<span class="tp-count">${n === 1 ? __("1 color") : __("{0} colores", [n])}${
+					original ? " · " + __("los originales") : ""
+				}</span>
+				${original ? "" : `<span class="tp-link" data-reset="1">${__("Volver a los originales")}</span>`}
+			</div>
+			${
+				stripes
+					? `<span class="tp-note">⚠ ${__(
+							"Con {0} colores pueden quedar columnas de un solo color. Con 5, 7 u 8 se reparten mejor.",
+							[n]
+					  )}</span>`
+					: ""
+			}
+		</div>`);
+		const save = (arr) => {
+			const same = arr.length === TEMA_ROTACION.length && arr.every((c, i) => c === TEMA_ROTACION[i]);
+			tema_set(frm, "colores_rotacion", same ? "" : arr.join(","));
+		};
+		$r.find(".tp-chip").on("click", function (e) {
+			if ($(e.target).attr("data-del") !== undefined) return;
+			const i = +$(this).attr("data-i");
+			tema_pick_color(list[i], (c) => {
+				const arr = list.slice();
+				arr[i] = c;
+				save(arr);
+			});
+		});
+		$r.find("[data-del]").on("click", function (e) {
+			e.stopPropagation();
+			const arr = list.slice();
+			arr.splice(+$(this).attr("data-del"), 1);
+			save(arr);
+		});
+		$r.find(".tp-chip-plus").on("click", () =>
+			tema_pick_color(marca, (c) => save(list.concat([c])))
+		);
+		$r.find("[data-reset]").on("click", () => tema_set(frm, "colores_rotacion", ""));
+		// Arrastrar para cambiar el orden
+		let from = null;
+		$r.find(".tp-chip")
+			.on("dragstart", function () {
+				from = +$(this).attr("data-i");
+				$(this).addClass("drag");
+			})
+			.on("dragend", function () {
+				$(this).removeClass("drag");
+			})
+			.on("dragover", (e) => e.preventDefault())
+			.on("drop", function (e) {
+				e.preventDefault();
+				const to = +$(this).attr("data-i");
+				if (from === null || from === to) return;
+				const arr = list.slice();
+				const [c] = arr.splice(from, 1);
+				arr.splice(to, 0, c);
+				from = null;
+				save(arr);
+			});
+	}
+
+	// 4. Íconos de la barra
+	const $i = wrap("selector_iconos");
+	if ($i) {
+		$i.html(`${style}<div class="tp-block"><p class="tp-lbl">${__("Íconos de la barra")}</p>${tema_options(
+			"estilo_iconos",
+			d.estilo_iconos || "Un color por módulo",
+			[
+				["Un color por módulo", __("Por módulo"), bars(["#ef4444", "#3b82f6", "#22c55e"], "ic")],
+				["Color de marca", __("De marca"), bars([marca, marca, marca], "ic")],
+				["Gris", __("Gris"), bars(["#9ca3af", "#9ca3af", "#9ca3af"], "ic")],
+			]
+		)}</div>`);
+		bind($i);
+	}
+
+	// 5. Esquinas
+	const $e = wrap("selector_esquinas");
+	if ($e) {
+		$e.html(`${style}<div class="tp-block"><p class="tp-lbl">${__("Esquinas")}</p>${tema_options(
+			"esquinas",
+			d.esquinas || "Redondeadas",
+			[
+				["Rectas", __("Rectas"), '<i class="rad" style="border-radius:3px"></i>'],
+				["Redondeadas", __("Redondeadas"), '<i class="rad" style="border-radius:8px"></i>'],
+				["Muy redondeadas", __("Muy redondeadas"), '<i class="rad" style="border-radius:14px"></i>'],
+			]
+		)}</div>`);
+		bind($e);
+	}
+
+	// 6. Modo de los usuarios nuevos
+	const $u = wrap("selector_modo");
+	if ($u) {
+		$u.html(`${style}<div class="tp-block"><p class="tp-lbl">${__("Modo de los usuarios nuevos")}</p>${tema_options(
+			"modo_usuarios_nuevos",
+			d.modo_usuarios_nuevos || "Claro",
+			[
+				["Claro", __("Claro"), '<i class="mode" style="background:#fff"></i>'],
+				["Oscuro", __("Oscuro"), '<i class="mode" style="background:#111827"></i>'],
+				["Automático", __("Automático"), '<i class="mode" style="background:linear-gradient(90deg,#fff 50%,#111827 50%)"></i>'],
+			]
+		)}</div>
+		<p class="tp-help">${__("Con qué modo empiezan los usuarios que se creen desde ahora. Cada usuario lo puede cambiar después.")}</p>`);
+		bind($u);
+	}
+}
+
+// Al cambiar cualquiera de estos campos se vuelven a dibujar los selectores.
+["estilo_tarjetas", "color_tarjetas", "colores_rotacion", "estilo_iconos", "esquinas", "modo_usuarios_nuevos", "color_acento", "color_acento_fuerte", "color_acento_suave", "color_acento_fondo"].forEach((field) => {
+	frappe.ui.form.on("Configuracion Tema ERPNext", field, (frm) => tema_render_pickers(frm));
+});
