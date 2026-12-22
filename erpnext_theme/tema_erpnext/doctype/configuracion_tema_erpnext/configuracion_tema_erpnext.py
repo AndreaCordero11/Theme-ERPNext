@@ -1,0 +1,33 @@
+# Copyright (c) 2026, Andrea Cordero
+# License: MIT. See license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+
+from erpnext_theme.tema import HEX, clean_label
+
+
+class ConfiguracionTemaERPNext(Document):
+	def validate(self):
+		# Colores en formato #RRGGBB (o #RGB). Un valor inválido se rechaza al guardar.
+		for df in self.meta.fields:
+			if df.fieldtype == "Color" and self.get(df.fieldname) and not HEX.match(self.get(df.fieldname)):
+				frappe.throw(_("{0}: el color debe tener el formato #RRGGBB.").format(_(df.label)))
+
+		seen = set()
+		for row in self.get("colores_modulos") or []:
+			row.modulo = clean_label(row.modulo)
+			row.nombre_alterno = clean_label(row.nombre_alterno)
+			for field in ("color_claro", "color_oscuro"):
+				if row.get(field) and not HEX.match(row.get(field)):
+					frappe.throw(_("Fila {0}: el color debe tener el formato #RRGGBB.").format(row.idx))
+			key = row.modulo.lower()
+			if key in seen:
+				frappe.throw(_("El módulo {0} está repetido.").format(frappe.bold(row.modulo)))
+			seen.add(key)
+
+	def on_update(self):
+		# La configuración viaja en los datos de arranque de cada usuario, que ERPNext guarda en
+		# caché: se limpian para que todos reciban la versión nueva al recargar.
+		frappe.clear_cache()

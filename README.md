@@ -8,34 +8,41 @@ Tema visual para ERPNext v16, Frappe HR y Framework:
 - El mismo estilo en todas las listas y formularios.
 - Contenido a todo el ancho de la pantalla.
 
-La app no tiene DocTypes ni guarda datos: solo carga un CSS y un JS pequeño en todas las
-pantallas del escritorio (`app_include_css` y `app_include_js` en `hooks.py`).
+#### Configurar desde ERPNext
+
+En la pantalla de apps aparece el ícono **Tema ERPNext** (solo para System Manager). Abre
+**Configuracion Tema ERPNext**, donde se puede:
+
+- **Partes del tema:** encender o apagar el modo oscuro azul marino, los íconos de color, el
+  logo, los efectos de las tarjetas, el estilo de listas y formularios y el ancho completo.
+- **Paleta del modo oscuro** y **color de acento:** cambiar cada color con su selector.
+- **Colores de la barra de íconos:** una fila por módulo con su color claro y oscuro. El nombre
+  debe coincidir exactamente con el que muestra la barra (mayúsculas y acentos). Un módulo sin
+  fila se ve en gris.
+- **Restablecer:** regresar la paleta, los colores de módulos o todo a los valores originales.
+
+Los cambios se ven al guardar; los demás usuarios los ven al recargar la página.
+
+#### Logo de la empresa
+
+Se toma de **Navbar Settings → Logo de la aplicación** de cada sitio. Si el sitio no tiene
+logo configurado, o el interruptor del logo está apagado, se queda el logo de ERPNext. Usa una
+imagen con fondo transparente.
 
 #### Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
-| `erpnext_theme/public/css/erpnext_theme.css` | Todo el diseño, organizado en 11 secciones (el índice está al inicio del archivo). |
-| `erpnext_theme/public/js/erpnext_theme.js` | Pone el logo de la empresa arriba de la barra de íconos. |
-| `erpnext_theme/hooks.py` | Le indica a ERPNext que cargue los dos archivos anteriores. |
+| `erpnext_theme/public/css/erpnext_theme.css` | El diseño con sus valores predeterminados, en 11 secciones (índice al inicio). |
+| `erpnext_theme/public/js/erpnext_theme.js` | Aplica la configuración: paleta, colores de la barra, partes apagadas y logo. |
+| `erpnext_theme/tema.py` | Arma la configuración que recibe cada pantalla (`frappe.boot.erpnext_theme`). |
+| `erpnext_theme/defaults.py` | Valores predeterminados: paleta, interruptores y colores de módulos. |
+| `erpnext_theme/install.py` | Llena la configuración al instalar o actualizar, y el botón Restablecer. |
+| `erpnext_theme/tema_erpnext/doctype/` | La pantalla de configuración y su tabla de colores de módulos. |
+| `erpnext_theme/hooks.py` | Registra todo lo anterior en ERPNext y el ícono de la pantalla de apps. |
 
-#### Logo de la empresa
-
-Se toma de **Navbar Settings → Logo de la aplicación** de cada sitio. Si el sitio no tiene
-logo configurado, se queda el logo de ERPNext. Usa una imagen con fondo transparente.
-
-#### Cambios frecuentes en el CSS
-
-| Para cambiar… | Dónde |
-| --- | --- |
-| Colores del modo oscuro | Sección 1, variables `--erp-*` |
-| Color de un ícono de la barra | Sección 4, la línea con su `aria-label`: `--g1` tono claro, `--g2` tono oscuro |
-| Color de la cifra de una tarjeta de números | Sección 6, reglas `:has(.ellipsis[title^="…"])` con `--n1` / `--n2` |
-| Paleta de las tarjetas | Sección 7, las 8 reglas `--cc` |
-| Colores de listas y formularios | Sección 10, variables `--erp-lf-*` |
-
-El `aria-label` debe coincidir exactamente con el nombre del módulo que muestra la barra
-(mayúsculas y acentos incluidos). Un módulo sin línea propia se ve en gris.
+Para cambiar algo que no está en la configuración (por ejemplo, el color de la cifra de una
+tarjeta de números o la paleta de las tarjetas), se edita el CSS: secciones 6 y 7.
 
 #### Instalación en Frappe Cloud
 
@@ -48,6 +55,8 @@ El `aria-label` debe coincidir exactamente con el nombre del módulo que muestra
 1. Subir los cambios a la rama `main`.
 2. En el Bench Group, dar clic en el aviso de actualización, dejar marcada esta app y hacer
    **Deploy** seleccionando el sitio.
+
+Al actualizar, la configuración que ya existe no se toca; solo se llena lo que esté vacío.
 
 #### License
 

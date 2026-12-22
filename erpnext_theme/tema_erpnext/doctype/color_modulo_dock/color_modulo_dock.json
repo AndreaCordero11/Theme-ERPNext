@@ -1,0 +1,59 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 12:45:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "modulo",
+  "nombre_alterno",
+  "color_claro",
+  "color_oscuro"
+ ],
+ "fields": [
+  {
+   "fieldname": "modulo",
+   "fieldtype": "Data",
+   "label": "Módulo",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "nombre_alterno",
+   "fieldtype": "Data",
+   "label": "Nombre en inglés",
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "Opcional: por si algún usuario tiene ERPNext en inglés."
+  },
+  {
+   "fieldname": "color_claro",
+   "fieldtype": "Color",
+   "label": "Color claro",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "color_oscuro",
+   "fieldtype": "Color",
+   "label": "Color oscuro",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 2
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-22 12:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "Tema ERPNext",
+ "name": "Color Modulo Dock",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
