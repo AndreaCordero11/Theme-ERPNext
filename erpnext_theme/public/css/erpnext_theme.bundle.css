@@ -562,3 +562,99 @@ html.erp-cards-neutral .layout-main-section .number-widget-box .number {
    aquí se quita ese límite para todos.
    ===================================================================== */
 :root:root:where(:not(.erp-no-fullwidth)) { --page-max-width: 100%; }
+/* =====================================================================
+   12. Opciones de la versión 3.2 (clases en <html> que pone erpnext_theme.bundle.js)
+   ===================================================================== */
+
+/* --- Fondo del modo claro: gris suave o crema (las tarjetas siguen blancas) --- */
+html.erp-light-gray:not([data-theme="dark"])  { --erp-light-bg: #f4f5f7; }
+html.erp-light-cream:not([data-theme="dark"]) { --erp-light-bg: #f8f5ef; }
+html.erp-light-gray:not([data-theme="dark"]) body,
+html.erp-light-gray:not([data-theme="dark"]) .main-section,
+html.erp-light-gray:not([data-theme="dark"]) #body,
+html.erp-light-gray:not([data-theme="dark"]) .page-container,
+html.erp-light-gray:not([data-theme="dark"]) .page-head,
+html.erp-light-cream:not([data-theme="dark"]) body,
+html.erp-light-cream:not([data-theme="dark"]) .main-section,
+html.erp-light-cream:not([data-theme="dark"]) #body,
+html.erp-light-cream:not([data-theme="dark"]) .page-container,
+html.erp-light-cream:not([data-theme="dark"]) .page-head { background: var(--erp-light-bg) !important; }
+
+/* --- Menú lateral oscuro en el modo claro (usa los colores de la paleta oscura) --- */
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar-container {
+  background: var(--erp-ds-panel, #0e121a) !important;
+  border-right: 1px solid var(--erp-ds-line, #1d2432) !important;
+}
+html.erp-dark-sidebar:not([data-theme="dark"]) #desk-dock {
+  background: var(--erp-ds-bg, #0a0d13) !important;
+  border-right: 1px solid var(--erp-ds-line, #1d2432) !important;
+}
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .sidebar-item-label,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .sidebar-item-icon,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .header-logo,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .drop-icon,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .sidebar-item-control,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .sidebar-item-suffix,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .icon { color: var(--erp-ds-text, #c5cbd8) !important; }
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .header-title { color: #fff !important; }
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .standard-sidebar-item:hover:not(.active-sidebar) { background: var(--erp-ds-hover, #151b27) !important; }
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .standard-sidebar-item.active-sidebar {
+  background: color-mix(in srgb, var(--erp-accent, #3b82f6) 26%, var(--erp-ds-panel, #0e121a)) !important;
+}
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-label,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .standard-sidebar-item.active-sidebar .sidebar-item-icon { color: #fff !important; }
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .section-header,
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .sidebar-section-label { color: var(--erp-ds-muted, #8b93a7) !important; }
+html.erp-dark-sidebar:not([data-theme="dark"]) .body-sidebar .standard-items-band { border-color: var(--erp-ds-line, #1d2432) !important; }
+
+/* --- Densidad compacta: menos espacio en listas, formularios, tablas y tarjetas --- */
+html.erp-compact { --input-height: 26px; --btn-height: 26px; }
+html.erp-compact .list-row-container .list-row { min-height: 33px !important; height: auto !important; }
+html.erp-compact .list-row .level-left { padding-top: 1px !important; padding-bottom: 1px !important; }
+html.erp-compact .list-row .level-right { padding-top: 5px !important; padding-bottom: 5px !important; }
+html.erp-compact .form-group { margin-bottom: 8px !important; }
+html.erp-compact .frappe-control .control-label { margin-bottom: 3px !important; }
+html.erp-compact .form-section .section-head { padding-top: 10px !important; padding-bottom: 8px !important; }
+html.erp-compact .form-section .section-body { padding-top: 4px !important; }
+html.erp-compact .form-tabs-list .nav-link { padding-top: 8px !important; padding-bottom: 8px !important; }
+html.erp-compact .grid-row .data-row,
+html.erp-compact .grid-heading-row .data-row { min-height: 30px !important; }
+html.erp-compact .grid-row .grid-static-col,
+html.erp-compact .grid-heading-row .grid-static-col { padding-top: 5px !important; padding-bottom: 5px !important; height: 30px !important; }
+html.erp-compact .layout-main-section .widget { padding: 10px 14px !important; }
+html.erp-compact .layout-main-section .widget.number-widget-box { min-height: 86px !important; }
+html.erp-compact .body-sidebar .standard-sidebar-item .item-anchor { padding-top: 3px !important; padding-bottom: 3px !important; }
+
+/* --- Letra grande --- */
+html.erp-font-lg {
+  --text-2xs: 12px; --text-xs: 13px; --text-sm: 14px; --text-base: 15px; --text-lg: 17px; --text-xl: 18px;
+  --text-p-xs: 13px; --text-p-sm: 14px; --text-p-base: 15px; --text-p-lg: 17px;
+}
+html.erp-font-lg body { font-size: 15px; }
+
+/* --- Tipografía --- */
+html.erp-font-inter     { --erp-font: "InterVariable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html.erp-font-system    { --erp-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+html.erp-font-rounded   { --erp-font: "Nunito Tema", ui-rounded, system-ui, "Segoe UI", sans-serif; }
+html.erp-font-inter, html.erp-font-system, html.erp-font-rounded { --font-stack: var(--erp-font); }
+html.erp-font-inter body, html.erp-font-system body, html.erp-font-rounded body,
+html.erp-font-inter .main-section, html.erp-font-system .main-section, html.erp-font-rounded .main-section,
+html.erp-font-inter .body-sidebar, html.erp-font-system .body-sidebar, html.erp-font-rounded .body-sidebar,
+html.erp-font-inter input, html.erp-font-system input, html.erp-font-rounded input,
+html.erp-font-inter button, html.erp-font-system button, html.erp-font-rounded button,
+html.erp-font-inter select, html.erp-font-system select, html.erp-font-rounded select,
+html.erp-font-inter textarea, html.erp-font-system textarea, html.erp-font-rounded textarea { font-family: var(--erp-font) !important; }
+
+/* --- Saludo en el inicio de los workspaces --- */
+.erp-greeting { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; padding: 0 2px; }
+.erp-greeting b { font-size: var(--text-xl, 17px); font-weight: 700; color: var(--heading-color, var(--text-color)); }
+.erp-greeting b em { font-style: normal; color: var(--erp-brand, var(--erp-accent, #3b82f6)); }
+.erp-greeting span { font-size: var(--text-sm, 13px); color: var(--text-muted); }
+
+/* --- Reducir animaciones --- */
+html.erp-no-motion *, html.erp-no-motion *::before, html.erp-no-motion *::after {
+  transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; scroll-behavior: auto !important;
+}
+html.erp-no-motion .layout-main-section .widget:hover,
+html.erp-no-motion #desk-dock .dock-item:hover { transform: none !important; }

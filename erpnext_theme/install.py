@@ -62,6 +62,10 @@ def ensure_defaults():
 		"estilo_iconos": defaults.DEFAULT_ICON_STYLE,
 		"esquinas": defaults.DEFAULT_RADIUS,
 		"modo_usuarios_nuevos": "Claro",
+		"fondo_modo_claro": "Blanco",
+		"densidad": "Cómoda",
+		"tamano_letra": "Normal",
+		"tipografia": "Original",
 	}
 	for field, value in nuevos.items():
 		if not doc.get(field):
@@ -103,6 +107,13 @@ def reset_defaults(what="todo"):
 		doc.estilo_tarjetas = defaults.DEFAULT_CARD_STYLE
 		doc.color_tarjetas = None
 		doc.colores_rotacion = None
+		doc.fondo_modo_claro = "Blanco"
+		doc.densidad = "Cómoda"
+		doc.tamano_letra = "Normal"
+		doc.tipografia = "Original"
+		doc.menu_lateral_oscuro = 0
+		doc.saludo_inicio = 0
+		doc.reducir_animaciones = 0
 		doc.color_marca = defaults.DEFAULT_BRAND
 		doc.calcular_tonos = 0
 		doc.estilo_iconos = defaults.DEFAULT_ICON_STYLE

@@ -213,11 +213,70 @@ TEMAS_ESTANDAR = [
 for _tema in TEMAS_ESTANDAR:
 	_tema["valores"] = dict(PALETA_AZUL_MARINO, **_tema["valores"])
 
+
+# ---------------------------------------------------------------------------------------------
+# Paletas del modo oscuro (pestaña "Modo oscuro"): nombre → campos de la paleta (sin acentos)
+# ---------------------------------------------------------------------------------------------
+def _paleta(bg, panel, card, card2, line, line2, ink, muted, heading):
+	"""Arma una paleta oscura completa; los tonos de detalle se calculan de los principales."""
+	from erpnext_theme.colores import mix
+
+	return {
+		"color_fondo": bg,
+		"color_menu_lateral": panel,
+		"color_tarjeta": card,
+		"color_superficie": card2,
+		"color_borde": line,
+		"color_borde_destacado": line2,
+		"color_texto": ink,
+		"color_texto_secundario": muted,
+		"color_titulos": heading,
+		"color_tarjeta_arriba": mix(card2, card, 0.35),
+		"color_tarjeta_abajo": mix(bg, card, 0.5),
+		"color_campo": card2,
+		"color_hover": mix(line, card2, 0.5),
+		"color_fondo_suave": mix(card, card2, 0.5),
+		"color_menu_hover": mix(card2, panel, 0.6),
+		"color_menu_texto": mix(ink, muted, 0.6),
+		"color_placeholder": mix(muted, card, 0.7),
+	}
+
+
+PALETAS_OSCURAS = {
+	"Azul marino": dict(PALETA_AZUL_MARINO),
+	"Negro": dict(PALETA_NEGRA),
+	"Grafito": _paleta("#161618", "#1c1c1f", "#222226", "#2a2a2f", "#313137", "#3d3d45", "#ececee", "#a1a1aa", "#f6f6f7"),
+	"Verde noche": _paleta("#07110d", "#0b1712", "#0f1f18", "#14281f", "#1b3328", "#244233", "#e3efe9", "#8fa89b", "#f1f8f4"),
+	"Café": _paleta("#110d0a", "#17120e", "#1e1813", "#261f18", "#30271f", "#3d3228", "#efe8e1", "#a8998a", "#f8f3ee"),
+}
+
+# Paletas rápidas de los colores de módulos: nombre → lista de pares (claro, oscuro) que se
+# reparten en orden entre los módulos.
+PARES_VIVOS = [
+	("#60a5fa", "#1d4ed8"), ("#fb923c", "#c2410c"), ("#4ade80", "#15803d"), ("#818cf8", "#4338ca"),
+	("#f472b6", "#be185d"), ("#22d3ee", "#0e7490"), ("#fbbf24", "#b45309"), ("#c084fc", "#7e22ce"),
+	("#f87171", "#b91c1c"), ("#2dd4bf", "#0f766e"), ("#a3e635", "#4d7c0f"), ("#94a3b8", "#475569"),
+]
+PARES_PASTEL = [
+	("#bfdbfe", "#60a5fa"), ("#fed7aa", "#fb923c"), ("#bbf7d0", "#4ade80"), ("#c7d2fe", "#818cf8"),
+	("#fbcfe8", "#f472b6"), ("#a5f3fc", "#22d3ee"), ("#fde68a", "#fbbf24"), ("#e9d5ff", "#c084fc"),
+	("#fecaca", "#f87171"), ("#99f6e4", "#2dd4bf"), ("#d9f99d", "#a3e635"), ("#e2e8f0", "#94a3b8"),
+]
+PARES_GRISES = [("#9ca3af", "#4b5563"), ("#6b7280", "#374151"), ("#94a3b8", "#475569"), ("#71717a", "#3f3f46")]
+
+# Más opciones (versión 3.2): campo → opciones → clase que se pone en <html>
+FONDOS_CLAROS = {"Blanco": "", "Gris suave": "erp-light-gray", "Crema": "erp-light-cream"}
+DENSIDADES = {"Cómoda": "", "Compacta": "erp-compact"}
+TAMANOS_LETRA = {"Normal": "", "Grande": "erp-font-lg"}
+TIPOGRAFIAS = {"Original": "", "Inter": "erp-font-inter", "Del sistema": "erp-font-system", "Redondeada": "erp-font-rounded"}
+OPCIONES_CHECK = [("menu_lateral_oscuro", "erp-dark-sidebar"), ("reducir_animaciones", "erp-no-motion")]
+
 THEME_DOCTYPE = "Tema Predefinido"
 
 # Campos que se guardan en un tema y que se exportan/importan (además de la tabla de módulos).
 CAMPOS_TEMA = (
 	["color_marca", "calcular_tonos", "estilo_tarjetas", "color_tarjetas", "colores_rotacion", "estilo_iconos", "esquinas"]
+	+ ["fondo_modo_claro", "menu_lateral_oscuro", "densidad", "tamano_letra", "tipografia", "saludo_inicio", "reducir_animaciones"]
 	+ [field for field, _var, _default in PALETTE]
 	+ [field for field, _cls in TOGGLES]
 )

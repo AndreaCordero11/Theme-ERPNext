@@ -83,8 +83,18 @@ def build_config(doc=None):
 	icons = get("estilo_iconos", defaults.DEFAULT_ICON_STYLE) or defaults.DEFAULT_ICON_STYLE
 	radius = defaults.RADIUS.get(get("esquinas", defaults.DEFAULT_RADIUS), defaults.RADIUS[defaults.DEFAULT_RADIUS])
 
+	# Más opciones (versión 3.2): clases en <html>
+	extra = [
+		defaults.FONDOS_CLAROS.get(get("fondo_modo_claro"), ""),
+		defaults.DENSIDADES.get(get("densidad"), ""),
+		defaults.TAMANOS_LETRA.get(get("tamano_letra"), ""),
+		defaults.TIPOGRAFIAS.get(get("tipografia"), ""),
+	] + [cls for field, cls in defaults.OPCIONES_CHECK if int(get(field, 0) or 0)]
+
 	return {
 		"brand": brand,
+		"extra": [cls for cls in extra if cls],
+		"greeting": bool(int(get("saludo_inicio", 0) or 0)),
 		"cards": cards,
 		"dock_style": defaults.ICON_STYLES.get(icons, ""),
 		"radius": radius,
@@ -263,3 +273,18 @@ def set_new_user_mode(doc, method=None):
 	value = defaults.NEW_USER_MODES.get(mode)
 	if value:
 		doc.desk_theme = value
+
+
+@frappe.whitelist()
+def get_theme_catalog():
+	"""Paletas del modo oscuro y paletas rápidas de módulos (para la pantalla de configuración)."""
+	frappe.only_for("System Manager")
+	return {
+		"paletas_oscuras": defaults.PALETAS_OSCURAS,
+		"modulos_originales": defaults.MODULE_COLORS,
+		"pares": {
+			"Vivos": defaults.PARES_VIVOS,
+			"Pastel": defaults.PARES_PASTEL,
+			"Grises": defaults.PARES_GRISES,
+		},
+	}

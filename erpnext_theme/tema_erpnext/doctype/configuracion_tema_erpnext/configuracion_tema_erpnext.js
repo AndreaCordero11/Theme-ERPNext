@@ -37,6 +37,18 @@ const TEMA_HEX = /^#[0-9a-fA-F]{6}$/;
 // Los 8 colores originales de la rotación (los mismos de defaults.DEFAULT_ROTATION y del CSS).
 const TEMA_ROTACION = ["#ef4444", "#f97316", "#ec4899", "#22c55e", "#3b82f6", "#8b5cf6", "#64748b", "#0d9488"];
 const TEMA_MAX_ROTACION = 12;
+// Tipografías (las mismas de erpnext_theme.bundle.css)
+const TEMA_FONTS = {
+	Inter: "'InterVariable', 'Inter', system-ui, sans-serif",
+	"Del sistema": "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+	Redondeada: "'Nunito Tema', ui-rounded, system-ui, sans-serif",
+};
+// Colores para escoger el de un módulo: (claro, oscuro) del degradado
+const TEMA_PARES_MODULO = [
+	["#f87171", "#b91c1c"], ["#fb923c", "#c2410c"], ["#fbbf24", "#b45309"], ["#4ade80", "#15803d"],
+	["#2dd4bf", "#0f766e"], ["#22d3ee", "#0e7490"], ["#60a5fa", "#1d4ed8"], ["#818cf8", "#4338ca"],
+	["#c084fc", "#7e22ce"], ["#f472b6", "#be185d"], ["#94a3b8", "#475569"], ["#64748b", "#1e293b"],
+];
 // Bolitas del color de marca
 const TEMA_SWATCHES = [
 	"#dc2626", "#ea580c", "#d97706", "#16a34a", "#0d9488", "#0284c7",
@@ -122,6 +134,13 @@ frappe.ui.form.on("Configuracion Tema ERPNext", {
 		tema_render_selector(frm);
 		tema_render_pickers(frm);
 		tema_render_preview(frm);
+		if (!frm.__catalog) {
+			frappe.xcall("erpnext_theme.tema.get_theme_catalog").then((c) => {
+				frm.__catalog = c;
+				tema_render_pickers(frm);
+			});
+		}
+		if (frm.doc.tipografia === "Redondeada") tema_load_rounded_font();
 	},
 
 	after_save(frm) {
@@ -340,8 +359,14 @@ function tema_render_preview(frm) {
 	const radius = TEMA_RADIUS[d.esquinas] || 14;
 
 	// Superficies según el modo
-	const bg = dark ? tema_ok(d.color_fondo, "#0a0d13") : "#f8fafc";
-	const panel = dark ? tema_ok(d.color_menu_lateral, "#0e121a") : "#ffffff";
+	const fondosClaros = { Blanco: "#f8fafc", "Gris suave": "#f4f5f7", Crema: "#f8f5ef" };
+	const bg = dark ? tema_ok(d.color_fondo, "#0a0d13") : fondosClaros[d.fondo_modo_claro] || "#f8fafc";
+	// Menú lateral oscuro en el modo claro: el menú y la barra usan la paleta oscura.
+	const menuOscuro = dark || !!d.menu_lateral_oscuro;
+	const panel = menuOscuro ? tema_ok(d.color_menu_lateral, "#0e121a") : "#ffffff";
+	const dockBg = menuOscuro ? tema_ok(d.color_fondo, "#0a0d13") : panel;
+	const sideLine = menuOscuro ? tema_ok(d.color_borde, "#1d2432") : "#e5e7eb";
+	const sideText = menuOscuro ? tema_ok(d.color_menu_texto, "#c5cbd8") : "#6b7280";
 	const card = dark ? tema_ok(d.color_tarjeta, "#121722") : "#ffffff";
 	const line = dark ? tema_ok(d.color_borde, "#1d2432") : "#e5e7eb";
 	const ink = dark ? tema_ok(d.color_texto, "#e6e9ef") : "#1f2937";
@@ -414,7 +439,7 @@ function tema_render_preview(frm) {
 		)
 		.join("");
 
-	const activo = dark ? tema_mix(marca, panel, 0.25) : tema_mix(marca, "#ffffff", 0.12);
+	const activo = menuOscuro ? tema_mix(marca, panel, 0.26) : tema_mix(marca, "#ffffff", 0.12);
 
 	field.$wrapper.html(`
 		<style>
@@ -448,14 +473,15 @@ function tema_render_preview(frm) {
 					<button data-mode="Claro" class="${dark ? "" : "on"}">${__("Claro")}</button>
 					<button data-mode="Oscuro" class="${dark ? "on" : ""}">${__("Oscuro")}</button>
 				</span></div>
-			<div class="pv-screen" style="background:${bg};color:${ink}">
-				<div class="pv-dock" style="background:${panel};border-right:1px solid ${line}">${dock}</div>
-				<div class="pv-side" style="background:${panel};border-right:1px solid ${line};color:${muted}">
-					<div style="background:${activo};color:${dark ? "#fff" : fuerte};font-weight:600">${__("Inicio")}</div>
+			<div class="pv-screen" style="background:${bg};color:${ink};${TEMA_FONTS[d.tipografia] ? `font-family:${TEMA_FONTS[d.tipografia]};` : ""}">
+				<div class="pv-dock" style="background:${dockBg};border-right:1px solid ${sideLine}">${dock}</div>
+				<div class="pv-side" style="background:${panel};border-right:1px solid ${sideLine};color:${sideText}">
+					<div style="background:${activo};color:${menuOscuro ? "#fff" : fuerte};font-weight:600">${__("Inicio")}</div>
 					<div>${__("Cotización")}</div><div>${__("Orden de venta")}</div><div>${__("Nota de entrega")}</div>
 					<div>${__("Factura")}</div><div>${__("Reportes")}</div>
 				</div>
 				<div class="pv-main">
+					${d.saludo_inicio ? `<div style="font-size:11px;font-weight:700;color:${heading};margin:-2px 0 4px">${__("Buenas tardes")}, <span style="color:${tema_readable(marca, dark ? card : "#ffffff")}">${frappe.utils.escape_html((frappe.boot.user && frappe.boot.user.first_name) || "Ariel")}</span></div>` : ""}
 					<h4 style="color:${heading}">${__("Ventas")}</h4>
 					<div class="pv-cards">${tarjetas}</div>
 					<span class="pv-btn" style="background:linear-gradient(180deg,${marca},${fuerte});border-radius:${Math.max(4, radius - 6)}px">+ ${__("Nueva orden")}</span>
@@ -567,6 +593,11 @@ function tema_options(field, current, options) {
 }
 
 function tema_render_pickers(frm) {
+	tema_render_modulos(frm);
+	tema_render_opciones(frm);
+	tema_render_logo(frm);
+	tema_render_paletas(frm);
+	tema_render_partes(frm);
 	const d = frm.doc;
 	const marca = tema_ok(d.color_marca, "#3b82f6");
 	const style = `<style>${TEMA_PICKER_CSS}</style>`;
@@ -574,7 +605,10 @@ function tema_render_pickers(frm) {
 	const bind = ($w) => {
 		$w.css("--tp-brand", marca);
 		$w.find(".tp-opt").on("click", function () {
-			tema_set(frm, $(this).attr("data-field"), $(this).attr("data-value"));
+			const raw = $(this).attr("data-value");
+			const df = frm.fields_dict[$(this).attr("data-field")];
+			const value = df && df.df.fieldtype === "Check" ? (raw === "1" ? 1 : 0) : raw;
+			tema_set(frm, $(this).attr("data-field"), value);
 		});
 	};
 	const bars = (colors, cls) => colors.map((c) => `<i class="${cls}" style="background:${c}"></i>`).join("");
@@ -770,6 +804,451 @@ function tema_render_pickers(frm) {
 }
 
 // Al cambiar cualquiera de estos campos se vuelven a dibujar los selectores.
-["estilo_tarjetas", "color_tarjetas", "colores_rotacion", "estilo_iconos", "esquinas", "modo_usuarios_nuevos", "color_acento", "color_acento_fuerte", "color_acento_suave", "color_acento_fondo"].forEach((field) => {
-	frappe.ui.form.on("Configuracion Tema ERPNext", field, (frm) => tema_render_pickers(frm));
+[
+	"estilo_tarjetas", "color_tarjetas", "colores_rotacion", "estilo_iconos", "esquinas", "modo_usuarios_nuevos",
+	"color_acento", "color_acento_fuerte", "color_acento_suave", "color_acento_fondo",
+	"fondo_modo_claro", "menu_lateral_oscuro", "densidad", "tamano_letra", "tipografia", "saludo_inicio", "reducir_animaciones",
+	"activar_paleta_oscura", "activar_barra_iconos", "activar_logo", "activar_efectos_tarjetas", "activar_listas_formularios", "activar_ancho_completo",
+	"color_fondo", "color_menu_lateral", "color_tarjeta", "color_superficie", "color_borde", "color_borde_destacado",
+	"color_texto", "color_texto_secundario", "color_titulos",
+].forEach((field) => {
+	frappe.ui.form.on("Configuracion Tema ERPNext", field, (frm) => {
+		tema_render_pickers(frm);
+		tema_render_preview(frm);
+	});
 });
+frappe.ui.form.on("Configuracion Tema ERPNext", "tipografia", (frm) => {
+	if (frm.doc.tipografia === "Redondeada") tema_load_rounded_font();
+});
+
+function tema_load_rounded_font() {
+	if (window.__tema_nunito || !window.FontFace || !document.fonts) return;
+	window.__tema_nunito = true;
+	new FontFace("Nunito Tema", 'url(/assets/erpnext_theme/fonts/nunito-latin-wght-normal.woff2) format("woff2")', {
+		weight: "200 1000",
+	})
+		.load()
+		.then((f) => document.fonts.add(f))
+		.catch(() => (window.__tema_nunito = false));
+}
+
+// ---------------------------------------------------------------------------------------------
+// 4. Colores de los módulos (íconos de la barra)
+// ---------------------------------------------------------------------------------------------
+function tema_dock_items() {
+	return [...document.querySelectorAll("#desk-dock .dock-item[aria-label]")].map((el) => ({
+		label: el.getAttribute("aria-label"),
+		svg: (el.querySelector("svg") || {}).outerHTML || "",
+	}));
+}
+
+function tema_row_matches(row, label) {
+	const l = String(label || "").toLowerCase();
+	return [row.modulo, row.nombre_alterno].some((x) => x && String(x).toLowerCase() === l);
+}
+
+function tema_render_modulos(frm) {
+	const field = frm.fields_dict.selector_modulos;
+	if (!field) return;
+	const $w = field.$wrapper;
+	const esc = frappe.utils.escape_html;
+	const rows = frm.doc.colores_modulos || [];
+	const dock = tema_dock_items();
+	if (frm.__mod_sel == null || !rows[frm.__mod_sel]) frm.__mod_sel = 0;
+	const sel = rows[frm.__mod_sel];
+	const marca = tema_ok(frm.doc.color_marca, "#3b82f6");
+
+	const tiles = rows
+		.map((r, i) => {
+			const item = dock.find((x) => tema_row_matches(r, x.label));
+			const g1 = tema_ok(r.color_claro, "#64748b");
+			const g2 = tema_ok(r.color_oscuro, "#334155");
+			return `<div class="tp-mod ${i === frm.__mod_sel ? "sel" : ""} ${item ? "" : "off"}" data-i="${i}"
+				title="${item ? esc(r.modulo) : esc(__("{0}: no está en la barra de este usuario", [r.modulo]))}">
+				<div class="tp-mod-ico" style="background:linear-gradient(145deg,${g1},${g2})">${item ? item.svg : ""}</div>
+				<div class="tp-mod-name">${esc(r.modulo || "")}</div></div>`;
+		})
+		.join("");
+
+	const swatches = sel
+		? TEMA_PARES_MODULO.map(
+				([a, b]) =>
+					`<button type="button" class="tp-dot ${String(sel.color_claro).toLowerCase() === a ? "on" : ""}" data-a="${a}" data-b="${b}"
+						style="background:linear-gradient(145deg,${a},${b})"></button>`
+		  ).join("")
+		: "";
+
+	const brandPairs = tema_brand_pairs(marca);
+	const pal = (name, pairs) =>
+		`<div class="tp-opt tp-pal" data-pal="${esc(name)}"><div class="tp-pv">${pairs
+			.slice(0, 5)
+			.map(([a, b]) => `<i class="c" style="background:linear-gradient(145deg,${a},${b})"></i>`)
+			.join("")}</div>${esc(name)}</div>`;
+	const cat = frm.__catalog || {};
+	const original = (cat.modulos_originales || []).map((m) => [m[2], m[3]]);
+
+	$w.html(`<style>${TEMA_PICKER_CSS}${TEMA_MOD_CSS}</style>
+		<div class="tp-block">
+			<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+				<button type="button" class="btn btn-default btn-xs tp-detect">⟳ ${__("Detectar módulos de la barra")}</button>
+				<span class="tp-help" style="margin:0">${__("{0} módulos · los atenuados no están en tu barra", [rows.length])}</span>
+			</div>
+			<div class="tp-mods">${tiles}</div>
+			${
+				sel
+					? `<div class="tp-mod-pop"><b>${esc(sel.modulo || "")}</b>
+						<div class="tp-sw">${swatches}<button type="button" class="tp-plus" title="${__("Otro color")}">+</button></div>
+						<span class="tp-mod-grad" style="background:linear-gradient(90deg,${tema_ok(sel.color_claro, "#64748b")},${tema_ok(
+							sel.color_oscuro,
+							"#334155"
+					  )})"></span></div>`
+					: ""
+			}
+			<p class="tp-lbl" style="margin-top:16px">${__("Paletas rápidas")} <span style="font-weight:400;color:var(--text-muted)">· ${__(
+				"cambia todos de un clic"
+			)}</span></p>
+			<div class="tp-opts">
+				${original.length ? pal(__("Original"), original) : ""}
+				${pal(__("Pastel"), (cat.pares || {}).Pastel || [])}
+				${pal(__("Tonos de la marca"), brandPairs)}
+				${pal(__("Grises"), (cat.pares || {}).Grises || [])}
+			</div>
+		</div>`);
+	$w.css("--tp-brand", marca);
+
+	$w.find(".tp-mod").on("click", function () {
+		frm.__mod_sel = +$(this).attr("data-i");
+		tema_render_modulos(frm);
+	});
+	const setRow = (a, b) => {
+		if (!sel) return;
+		sel.color_claro = a;
+		sel.color_oscuro = b;
+		frm.dirty();
+		frm.refresh_field("colores_modulos");
+		tema_render_modulos(frm);
+		tema_render_preview(frm);
+	};
+	$w.find(".tp-mod-pop .tp-dot").on("click", function () {
+		setRow($(this).attr("data-a"), $(this).attr("data-b"));
+	});
+	$w.find(".tp-mod-pop .tp-plus").on("click", (e) =>
+		tema_pick_color(sel && sel.color_claro, (c) => setRow(c, tema_mix(c, "#000000", 0.62)), e.currentTarget)
+	);
+	$w.find(".tp-pal").on("click", function () {
+		const name = $(this).attr("data-pal");
+		(frm.doc.colores_modulos || []).forEach((r, i) => {
+			let pair;
+			if (name === __("Original")) {
+				const hit = (cat.modulos_originales || []).find((m) => tema_row_matches(r, m[0]) || tema_row_matches(r, m[1]));
+				pair = hit ? [hit[2], hit[3]] : ["#64748b", "#334155"];
+			} else {
+				const pairs = name === __("Pastel") ? cat.pares.Pastel : name === __("Grises") ? cat.pares.Grises : brandPairs;
+				pair = pairs[i % pairs.length];
+			}
+			r.color_claro = pair[0];
+			r.color_oscuro = pair[1];
+		});
+		frm.dirty();
+		frm.refresh_field("colores_modulos");
+		tema_render_modulos(frm);
+		tema_render_preview(frm);
+	});
+	$w.find(".tp-detect").on("click", () => {
+		const nuevos = tema_dock_items().filter(
+			(x) => x.label && !(frm.doc.colores_modulos || []).some((r) => tema_row_matches(r, x.label))
+		);
+		nuevos.forEach((x) =>
+			frm.add_child("colores_modulos", { modulo: x.label, color_claro: "#94a3b8", color_oscuro: "#475569" })
+		);
+		if (nuevos.length) {
+			frm.dirty();
+			frm.refresh_field("colores_modulos");
+		}
+		frappe.show_alert({
+			message: nuevos.length
+				? __("Se agregaron {0} módulos nuevos (en gris). Escoge su color y guarda.", [nuevos.length])
+				: __("Todos los módulos de la barra ya tienen color."),
+			indicator: nuevos.length ? "blue" : "green",
+		});
+		tema_render_modulos(frm);
+	});
+}
+
+// Paleta "Tonos de la marca": variaciones del color de marca
+function tema_brand_pairs(marca) {
+	return [
+		[0.85, 0.6], [0.6, 0.85], [1, 0.5], [0.7, 0.7], [0.5, 0.9], [0.95, 0.75],
+	].map(([w1, w2]) => [tema_mix(marca, "#ffffff", w1), tema_mix(marca, "#000000", w2)]);
+}
+
+const TEMA_MOD_CSS = `
+	.tp-mods { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; }
+	.tp-mod { text-align:center; font-size:11px; color:var(--text-muted); border-radius:10px; padding:9px 4px 7px;
+		border:1.5px solid transparent; cursor:pointer; }
+	.tp-mod:hover { background:var(--subtle-fg); }
+	.tp-mod.sel { border-color:var(--tp-brand); background:color-mix(in srgb, var(--tp-brand) 7%, var(--card-bg)); color:var(--text-color); }
+	.tp-mod.off { opacity:.45; }
+	.tp-mod-ico { width:38px; height:38px; border-radius:11px; margin:0 auto 6px; display:flex; align-items:center;
+		justify-content:center; color:#fff; box-shadow:0 6px 14px -8px #0008; }
+	.tp-mod-ico svg { width:19px; height:19px; color:#fff; stroke:#fff; }
+	.tp-mod-ico svg use, .tp-mod-ico svg path { stroke:#fff; }
+	.tp-mod-name { line-height:1.2; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+	.tp-mod-pop { display:flex; gap:16px; align-items:center; margin-top:12px; padding:12px 14px; border:1px solid var(--border-color);
+		border-radius:12px; background:var(--subtle-fg); flex-wrap:wrap; }
+	.tp-mod-pop b { min-width:110px; font-size:13px; }
+	.tp-mod-grad { margin-left:auto; width:70px; height:14px; border-radius:4px; display:inline-block; }
+	.tp-pal { min-width:130px; }
+	.tp-sw-card { display:flex; gap:3px; }
+`;
+
+// ---------------------------------------------------------------------------------------------
+// 5. Más opciones
+// ---------------------------------------------------------------------------------------------
+function tema_render_opciones(frm) {
+	const field = frm.fields_dict.selector_opciones;
+	if (!field) return;
+	const d = frm.doc;
+	const marca = tema_ok(d.color_marca, "#3b82f6");
+	const $w = field.$wrapper;
+	const ui = (bg, side, main) =>
+		`<i class="tp-ui"><i style="background:${side}"></i><i style="background:${bg}"><i style="background:${main}"></i></i></i>`;
+	const rows = (h, n) => `<i class="tp-rows">${Array.from({ length: n }, () => `<i style="height:${h}px"></i>`).join("")}</i>`;
+	const aa = (font, size) => `<span class="tp-aa" style="${font ? `font-family:${font};` : ""}font-size:${size}px">Aa</span>`;
+	const block = (label, field, current, options, help) =>
+		`<div class="tp-block tp-mini"><p class="tp-lbl">${label}</p>${tema_options(field, current, options)}${
+			help ? `<p class="tp-help">${help}</p>` : ""
+		}</div>`;
+
+	$w.html(`<style>${TEMA_PICKER_CSS}${TEMA_OPC_CSS}</style>
+		<div class="tp-grid2">
+		${block(__("Fondo del modo claro"), "fondo_modo_claro", d.fondo_modo_claro || "Blanco", [
+			["Blanco", __("Blanco"), ui("#ffffff", "#f3f4f6", "#ffffff")],
+			["Gris suave", __("Gris suave"), ui("#f4f5f7", "#eceef1", "#ffffff")],
+			["Crema", __("Crema"), ui("#f8f5ef", "#efeae0", "#ffffff")],
+		])}
+		${block(__("Menú lateral en el modo claro"), "menu_lateral_oscuro", d.menu_lateral_oscuro ? "1" : "0", [
+			["0", __("Claro"), ui("#f8fafc", "#f3f4f6", "#ffffff")],
+			["1", __("Oscuro"), ui("#f8fafc", tema_ok(d.color_menu_lateral, "#0e121a"), "#ffffff")],
+		])}
+		${block(
+			__("Densidad"),
+			"densidad",
+			d.densidad || "Cómoda",
+			[
+				["Cómoda", __("Cómoda"), rows(7, 3)],
+				["Compacta", __("Compacta"), rows(4, 5)],
+			],
+			__("Compacta: filas, campos y tarjetas más pequeños para ver más información.")
+		)}
+		${block(__("Tamaño de letra"), "tamano_letra", d.tamano_letra || "Normal", [
+			["Normal", __("Normal"), aa("", 15)],
+			["Grande", __("Grande"), aa("", 20)],
+		])}
+		${block(__("Tipografía"), "tipografia", d.tipografia || "Original", [
+			["Original", __("Original"), aa("", 17)],
+			["Inter", "Inter", aa(TEMA_FONTS.Inter, 17)],
+			["Del sistema", __("Del sistema"), aa(TEMA_FONTS["Del sistema"], 17)],
+			["Redondeada", __("Redondeada"), aa(TEMA_FONTS.Redondeada, 17)],
+		])}
+		${block(
+			__("Saludo en el inicio"),
+			"saludo_inicio",
+			d.saludo_inicio ? "1" : "0",
+			[
+				["0", __("Sin saludo"), `<span class="tp-aa" style="font-size:12px;color:var(--text-muted)">—</span>`],
+				["1", __("Con saludo"), `<span class="tp-aa" style="font-size:11px">${__("Hola")}, <b style="color:${tema_readable(marca, "#ffffff")}">Ariel</b></span>`],
+			],
+			__("Arriba de cada workspace: «Buenas tardes, Ariel».")
+		)}
+		${block(
+			__("Animaciones"),
+			"reducir_animaciones",
+			d.reducir_animaciones ? "1" : "0",
+			[
+				["0", __("Normales"), `<span class="tp-aa" style="font-size:15px">↗</span>`],
+				["1", __("Reducidas"), `<span class="tp-aa" style="font-size:15px">—</span>`],
+			],
+			__("Reducidas: sin movimiento al pasar el mouse. Útil en computadoras lentas.")
+		)}
+		</div>`);
+	$w.css("--tp-brand", marca);
+	$w.find(".tp-opt").on("click", function () {
+		const f = $(this).attr("data-field");
+		const raw = $(this).attr("data-value");
+		const df = frm.fields_dict[f];
+		tema_set(frm, f, df && df.df.fieldtype === "Check" ? (raw === "1" ? 1 : 0) : raw);
+	});
+}
+
+const TEMA_OPC_CSS = `
+	.tp-grid2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:4px 28px; }
+	.tp-mini .tp-opt { min-width:92px; }
+	.tp-ui { display:flex; width:44px; height:28px; border-radius:6px; overflow:hidden; border:1px solid #0002; }
+	.tp-ui > i:first-child { width:12px; display:block; }
+	.tp-ui > i:last-child { flex:1; display:flex; align-items:center; justify-content:center; }
+	.tp-ui > i:last-child > i { width:20px; height:12px; border-radius:3px; border:1px solid #0001; display:block; }
+	.tp-rows { display:flex; flex-direction:column; gap:2px; width:44px; }
+	.tp-rows i { display:block; border:1px solid var(--border-color); border-radius:2px; background:var(--card-bg); }
+	.tp-aa { font-weight:700; color:var(--text-color); line-height:1; }
+`;
+
+// ---------------------------------------------------------------------------------------------
+// 6. Logo (se guarda en Navbar Settings / Website Settings; aquí solo se muestra)
+// ---------------------------------------------------------------------------------------------
+function tema_render_logo(frm) {
+	const field = frm.fields_dict.info_logo;
+	if (!field) return;
+	const $w = field.$wrapper;
+	const marca = tema_ok(frm.doc.color_marca, "#3b82f6");
+	const draw = (logo, favicon) => {
+		const img = (src, size) =>
+			src
+				? `<img src="${encodeURI(src)}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:8px;border:1px solid var(--border-color);background:#fff;padding:3px">`
+				: `<span style="width:${size}px;height:${size}px;border-radius:8px;border:1px dashed var(--border-color);display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:10px">${__("Sin")}</span>`;
+		$w.html(`<style>${TEMA_PICKER_CSS}</style>
+			<div class="tp-block" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+				<div style="display:flex;gap:12px;align-items:center">${img(logo, 46)}<div>
+					<div style="font-size:13px;font-weight:600">${__("Logo de la aplicación")}</div>
+					<a href="/desk/navbar-settings" target="_blank" style="font-size:12px">${__("Cambiar logo")} →</a></div></div>
+				<div style="display:flex;gap:12px;align-items:center">${img(favicon, 32)}<div>
+					<div style="font-size:13px;font-weight:600">${__("Ícono de la pestaña")}</div>
+					<a href="/desk/website-settings" target="_blank" style="font-size:12px">${__("Cambiar ícono")} →</a></div></div>
+				<div style="margin-left:auto">${tema_options("activar_logo", frm.doc.activar_logo ? "1" : "0", [
+					["1", __("Mostrar en la barra"), img(logo, 22)],
+					["0", __("No mostrar"), `<span class="tp-aa" style="font-size:12px;color:var(--text-muted)">—</span>`],
+				])}</div>
+			</div>
+			<p class="tp-help">${__(
+				"ERPNext guarda el logo en Configuración de la barra de navegación y el ícono en Configuración del sitio web."
+			)}</p>`);
+		$w.css("--tp-brand", marca);
+		$w.find(".tp-opt").on("click", function () {
+			tema_set(frm, "activar_logo", $(this).attr("data-value") === "1" ? 1 : 0);
+		});
+	};
+	if (frm.__logo === undefined) {
+		frm.__logo = null;
+		Promise.all([
+			frappe.db.get_single_value("Navbar Settings", "app_logo"),
+			frappe.db.get_single_value("Website Settings", "favicon"),
+		])
+			.then(([logo, favicon]) => {
+				frm.__logo = { logo, favicon };
+				draw(logo, favicon);
+			})
+			.catch(() => draw(null, null));
+	} else {
+		draw(frm.__logo && frm.__logo.logo, frm.__logo && frm.__logo.favicon);
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Modo oscuro: paletas y partes del tema
+// ---------------------------------------------------------------------------------------------
+const TEMA_PALETA_MAIN = [
+	"color_fondo", "color_menu_lateral", "color_tarjeta", "color_superficie", "color_borde",
+	"color_borde_destacado", "color_texto", "color_texto_secundario", "color_titulos",
+];
+
+function tema_render_paletas(frm) {
+	const field = frm.fields_dict.selector_paleta_oscura;
+	if (!field) return;
+	const $w = field.$wrapper;
+	const d = frm.doc;
+	const marca = tema_ok(d.color_marca, "#3b82f6");
+	const paletas = (frm.__catalog && frm.__catalog.paletas_oscuras) || {};
+	const actual = Object.keys(paletas).find((name) =>
+		TEMA_PALETA_MAIN.every((f) => String(d[f] || "").toLowerCase() === String(paletas[name][f] || "").toLowerCase())
+	);
+	const cards = Object.entries(paletas)
+		.map(
+			([name, p]) => `<div class="tp-opt tp-dk ${name === actual ? "on" : ""}" data-name="${frappe.utils.escape_html(name)}">
+				<div class="tp-dk-pv" style="background:${p.color_fondo}">
+					<i style="background:${p.color_menu_lateral};border-right:1px solid ${p.color_borde}"></i>
+					<span>${[1, 2, 3, 4]
+						.map(
+							(k) =>
+								`<i style="background:${k === 3 ? p.color_superficie : p.color_tarjeta};border:1px solid ${p.color_borde}">${
+									k === 1 ? `<b style="background:${p.color_texto}"></b><b style="background:${p.color_texto_secundario};width:60%"></b>` : ""
+								}</i>`
+						)
+						.join("")}</span>
+				</div>${frappe.utils.escape_html(name)}</div>`
+		)
+		.join("");
+	$w.html(`<style>${TEMA_PICKER_CSS}
+		.tp-dks { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+		.tp-dk-pv { height:74px; border-radius:8px; display:flex; overflow:hidden; margin-bottom:8px; border:1px solid #0003; }
+		.tp-dk-pv > i { width:14px; display:block; }
+		.tp-dk-pv > span { flex:1; padding:7px; display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+		.tp-dk-pv > span > i { border-radius:4px; display:block; padding:5px; }
+		.tp-dk-pv b { display:block; height:3px; border-radius:2px; margin-bottom:3px; }
+	</style>
+	<div class="tp-block"><div class="tp-dks">${cards}</div>
+	<p class="tp-help">${
+		actual
+			? __("Paleta actual: {0}. La vista previa en General cambia a modo oscuro al escoger una.", [actual])
+			: __("Paleta personalizada: los colores no coinciden con ninguna de las paletas.")
+	}</p></div>`);
+	$w.css("--tp-brand", marca);
+	$w.find(".tp-dk").on("click", function () {
+		const p = paletas[$(this).attr("data-name")];
+		if (!p) return;
+		Object.entries(p).forEach(([f, v]) => (frm.doc[f] = v));
+		if (frm.doc.calcular_tonos && TEMA_HEX.test(frm.doc.color_marca || "")) {
+			Object.assign(frm.doc, tema_tonos(frm.doc.color_marca, frm.doc.color_tarjeta));
+		}
+		frm.__preview_mode = "Oscuro";
+		frm.dirty();
+		frm.refresh_fields();
+		tema_render_pickers(frm);
+		tema_render_preview(frm);
+		frappe.show_alert({ message: __("Paleta aplicada en la pantalla. Revisa la vista previa y dale Guardar."), indicator: "blue" });
+	});
+}
+
+function tema_render_partes(frm) {
+	const field = frm.fields_dict.selector_partes;
+	if (!field) return;
+	const $w = field.$wrapper;
+	const d = frm.doc;
+	const marca = tema_ok(d.color_marca, "#3b82f6");
+	const partes = [
+		["activar_paleta_oscura", __("Paleta del modo oscuro"), __("Los colores de esta pestaña"),
+			`<i style="position:absolute;inset:0;background:linear-gradient(180deg,${tema_ok(d.color_fondo, "#0a0d13")},${tema_ok(d.color_tarjeta, "#121722")})"></i>`],
+		["activar_barra_iconos", __("Íconos de color"), __("Barra de la izquierda"),
+			`<i style="position:absolute;left:8px;top:6px;width:11px;height:11px;border-radius:3px;background:#3b82f6"></i><i style="position:absolute;left:8px;top:21px;width:11px;height:11px;border-radius:3px;background:#f97316"></i>`],
+		["activar_efectos_tarjetas", __("Efectos en tarjetas"), __("Tinte y resplandor"),
+			`<i style="position:absolute;left:6px;top:7px;width:40px;height:24px;border-radius:5px;background:linear-gradient(180deg,${tema_mix(marca, "#ffffff", 0.18)},#fff);border:1px solid ${tema_mix(marca, "#ffffff", 0.35)}"></i>`],
+		["activar_listas_formularios", __("Listas y formularios"), __("Filas y paneles redondeados"),
+			`<i style="position:absolute;left:6px;top:7px;width:40px;height:5px;border-radius:2px;background:#d1d5db"></i><i style="position:absolute;left:6px;top:16px;width:40px;height:5px;border-radius:2px;background:${tema_mix(marca, "#ffffff", 0.35)}"></i><i style="position:absolute;left:6px;top:25px;width:40px;height:5px;border-radius:2px;background:#d1d5db"></i>`],
+		["activar_ancho_completo", __("Todo el ancho"), __("Sin el límite de ancho de ERPNext"),
+			`<i style="position:absolute;left:3px;top:7px;width:46px;height:24px;border-radius:3px;border:1px dashed #9ca3af"></i>`],
+	];
+	$w.html(`<style>${TEMA_PICKER_CSS}
+		.tp-parts { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; }
+		.tp-part { border:1.5px solid var(--border-color); border-radius:10px; padding:10px 12px; display:flex; gap:12px; align-items:center; cursor:pointer; background:var(--card-bg); }
+		.tp-part .il { width:52px; height:38px; border-radius:7px; background:var(--subtle-fg); flex:none; position:relative; overflow:hidden; }
+		.tp-part .il i { display:block; }
+		.tp-part .pt { font-size:12.5px; font-weight:600; color:var(--text-color); }
+		.tp-part .pd { font-size:11px; color:var(--text-muted); }
+		.tp-tg { margin-left:auto; width:30px; height:17px; border-radius:9px; background:var(--tp-brand); position:relative; flex:none; }
+		.tp-tg::after { content:""; position:absolute; right:2px; top:2px; width:13px; height:13px; border-radius:50%; background:#fff; }
+		.tp-part.off .tp-tg { background:var(--gray-300, #d1d5db); }
+		.tp-part.off .tp-tg::after { right:auto; left:2px; }
+		.tp-part.off .il { opacity:.5; }
+	</style>
+	<div class="tp-block"><div class="tp-parts">${partes
+		.map(
+			([f, t, desc, il]) => `<div class="tp-part ${d[f] ? "" : "off"}" data-f="${f}">
+				<div class="il">${il}</div><div><div class="pt">${t}</div><div class="pd">${desc}</div></div><span class="tp-tg"></span></div>`
+		)
+		.join("")}</div>
+	<p class="tp-help">${__("Apaga una parte para volver al aspecto normal de ERPNext en esa zona. El logo se enciende o apaga en General.")}</p></div>`);
+	$w.css("--tp-brand", marca);
+	$w.find(".tp-part").on("click", function () {
+		const f = $(this).attr("data-f");
+		tema_set(frm, f, frm.doc[f] ? 0 : 1);
+	});
+}

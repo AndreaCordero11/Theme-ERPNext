@@ -29,38 +29,35 @@
   "esquinas",
   "selector_modo",
   "modo_usuarios_nuevos",
-  "tab_iconos",
   "sec_modulos",
+  "selector_modulos",
   "colores_modulos",
-  "tab_marca",
+  "sec_opciones",
+  "selector_opciones",
+  "fondo_modo_claro",
+  "menu_lateral_oscuro",
+  "densidad",
+  "tamano_letra",
+  "tipografia",
+  "saludo_inicio",
+  "reducir_animaciones",
   "sec_logo",
+  "info_logo",
   "logo",
-  "col_logo",
   "favicon",
   "tab_avanzado",
-  "sec_partes",
-  "activar_paleta_oscura",
-  "activar_barra_iconos",
-  "activar_logo",
-  "col_partes",
-  "activar_efectos_tarjetas",
-  "activar_listas_formularios",
-  "activar_ancho_completo",
-  "sec_acento",
-  "color_acento",
-  "color_acento_fuerte",
-  "col_acento",
-  "color_acento_suave",
-  "color_acento_fondo",
+  "sec_paletas",
+  "selector_paleta_oscura",
   "sec_paleta",
   "color_fondo",
   "color_menu_lateral",
-  "color_tarjeta",
   "col_paleta_3",
+  "color_tarjeta",
   "color_superficie",
+  "col_paleta_6",
   "color_borde",
   "color_borde_destacado",
-  "col_paleta_6",
+  "col_paleta_9",
   "color_texto",
   "color_texto_secundario",
   "color_titulos",
@@ -74,6 +71,21 @@
   "color_menu_hover",
   "color_menu_texto",
   "color_placeholder",
+  "sec_partes",
+  "selector_partes",
+  "activar_paleta_oscura",
+  "activar_barra_iconos",
+  "activar_logo",
+  "col_partes",
+  "activar_efectos_tarjetas",
+  "activar_listas_formularios",
+  "activar_ancho_completo",
+  "sec_acento",
+  "color_acento",
+  "color_acento_fuerte",
+  "col_acento",
+  "color_acento_suave",
+  "color_acento_fondo",
   "inicializado"
  ],
  "fields": [
@@ -221,145 +233,135 @@
    "hidden": 1
   },
   {
-   "fieldname": "tab_iconos",
-   "fieldtype": "Tab Break",
-   "label": "Barra de íconos"
-  },
-  {
    "fieldname": "sec_modulos",
    "fieldtype": "Section Break",
-   "label": "Colores de la barra de íconos",
-   "description": "Una fila por módulo. El nombre debe coincidir exactamente con el que muestra la barra (mayúsculas y acentos). Un módulo sin fila se ve en gris."
+   "label": "4. Colores de los módulos",
+   "description": "Color de cada ícono de la barra de la izquierda. Clic en un ícono para cambiarlo; el degradado se calcula solo.",
+   "depends_on": "eval:doc.estilo_iconos==\"Un color por módulo\""
+  },
+  {
+   "fieldname": "selector_modulos",
+   "fieldtype": "HTML",
+   "label": "Colores de los módulos"
   },
   {
    "fieldname": "colores_modulos",
    "fieldtype": "Table",
    "label": "Módulos",
-   "options": "Color Modulo Dock"
+   "options": "Color Modulo Dock",
+   "hidden": 1
   },
   {
-   "fieldname": "tab_marca",
-   "fieldtype": "Tab Break",
-   "label": "Marca"
+   "fieldname": "sec_opciones",
+   "fieldtype": "Section Break",
+   "label": "5. Más opciones",
+   "description": "Fondo, menú, tamaño y letra para todos los usuarios."
+  },
+  {
+   "fieldname": "selector_opciones",
+   "fieldtype": "HTML",
+   "label": "Más opciones"
+  },
+  {
+   "fieldname": "fondo_modo_claro",
+   "fieldtype": "Select",
+   "label": "Fondo del modo claro",
+   "options": "Blanco\nGris suave\nCrema",
+   "default": "Blanco",
+   "hidden": 1
+  },
+  {
+   "fieldname": "menu_lateral_oscuro",
+   "fieldtype": "Check",
+   "label": "Menú lateral oscuro en el modo claro",
+   "default": "0",
+   "hidden": 1
+  },
+  {
+   "fieldname": "densidad",
+   "fieldtype": "Select",
+   "label": "Densidad",
+   "options": "Cómoda\nCompacta",
+   "default": "Cómoda",
+   "hidden": 1
+  },
+  {
+   "fieldname": "tamano_letra",
+   "fieldtype": "Select",
+   "label": "Tamaño de letra",
+   "options": "Normal\nGrande",
+   "default": "Normal",
+   "hidden": 1
+  },
+  {
+   "fieldname": "tipografia",
+   "fieldtype": "Select",
+   "label": "Tipografía",
+   "options": "Original\nInter\nDel sistema\nRedondeada",
+   "default": "Original",
+   "hidden": 1
+  },
+  {
+   "fieldname": "saludo_inicio",
+   "fieldtype": "Check",
+   "label": "Saludo en el inicio",
+   "default": "0",
+   "hidden": 1
+  },
+  {
+   "fieldname": "reducir_animaciones",
+   "fieldtype": "Check",
+   "label": "Reducir animaciones",
+   "default": "0",
+   "hidden": 1
   },
   {
    "fieldname": "sec_logo",
    "fieldtype": "Section Break",
-   "label": "Logo e ícono",
-   "description": "Al guardar, el logo se copia a Navbar Settings (logo de la aplicación) y el ícono a Website Settings (favicon), que son los que usa ERPNext. Para pasar todo el tema a otro ERPNext con esta app, usa Exportar e Importar (botón \"Tema\", arriba)."
+   "label": "6. Logo",
+   "description": ""
+  },
+  {
+   "fieldname": "info_logo",
+   "fieldtype": "HTML",
+   "label": "Logo"
   },
   {
    "fieldname": "logo",
    "fieldtype": "Attach Image",
    "label": "Logo de la empresa",
-   "description": "Se muestra arriba de la barra de íconos. Imagen cuadrada con fondo transparente."
-  },
-  {
-   "fieldname": "col_logo",
-   "fieldtype": "Column Break"
+   "description": "Se muestra arriba de la barra de íconos. Imagen cuadrada con fondo transparente.",
+   "hidden": 1
   },
   {
    "fieldname": "favicon",
    "fieldtype": "Attach Image",
    "label": "Ícono de la pestaña (favicon)",
-   "description": "El ícono pequeño de la pestaña del navegador. Imagen cuadrada (32×32 o 64×64)."
+   "description": "El ícono pequeño de la pestaña del navegador. Imagen cuadrada (32×32 o 64×64).",
+   "hidden": 1
   },
   {
    "fieldname": "tab_avanzado",
    "fieldtype": "Tab Break",
-   "label": "Avanzado"
+   "label": "Modo oscuro"
   },
   {
-   "fieldname": "sec_partes",
+   "fieldname": "sec_paletas",
    "fieldtype": "Section Break",
-   "label": "Partes del tema",
-   "description": "Apaga una parte para volver al aspecto normal de ERPNext en esa zona. Los cambios se ven al guardar."
+   "label": "Paleta del modo oscuro",
+   "description": "Cómo se ve ERPNext para quien escoge el modo oscuro. Un clic llena los colores; revisa la vista previa en General y guarda."
   },
   {
-   "fieldname": "activar_paleta_oscura",
-   "fieldtype": "Check",
-   "label": "Modo oscuro azul marino",
-   "description": "Paleta propia en el modo oscuro. Apagado: modo oscuro normal de ERPNext.",
-   "default": "1"
-  },
-  {
-   "fieldname": "activar_barra_iconos",
-   "fieldtype": "Check",
-   "label": "Íconos de color en la barra",
-   "description": "Cuadros con degradado por módulo en la barra izquierda.",
-   "default": "1"
-  },
-  {
-   "fieldname": "activar_logo",
-   "fieldtype": "Check",
-   "label": "Logo de la empresa en la barra",
-   "description": "Usa el logo de Navbar Settings → Logo de la aplicación.",
-   "default": "1"
-  },
-  {
-   "fieldname": "col_partes",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "activar_efectos_tarjetas",
-   "fieldtype": "Check",
-   "label": "Efectos de color en las tarjetas",
-   "description": "Tinte, resplandor y efecto al pasar el mouse en las tarjetas de los workspaces.",
-   "default": "1"
-  },
-  {
-   "fieldname": "activar_listas_formularios",
-   "fieldtype": "Check",
-   "label": "Estilo de listas y formularios",
-   "description": "Paneles redondeados, filas con hover y selección en listas y formularios.",
-   "default": "1"
-  },
-  {
-   "fieldname": "activar_ancho_completo",
-   "fieldtype": "Check",
-   "label": "Contenido a todo el ancho",
-   "description": "Quita el límite de 900 px de ERPNext.",
-   "default": "1"
-  },
-  {
-   "fieldname": "sec_acento",
-   "fieldtype": "Section Break",
-   "label": "Color de acento",
-   "description": "Opción activa del menú, botones principales, foco de los campos y filas seleccionadas. Se usa en los dos temas. Con \"Calcular los tonos automáticamente\" encendido se llenan solos desde el color de marca."
-  },
-  {
-   "fieldname": "color_acento",
-   "fieldtype": "Color",
-   "label": "Acento",
-   "default": "#3b82f6"
-  },
-  {
-   "fieldname": "color_acento_fuerte",
-   "fieldtype": "Color",
-   "label": "Acento fuerte (botones)",
-   "default": "#2563eb"
-  },
-  {
-   "fieldname": "col_acento",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "color_acento_suave",
-   "fieldtype": "Color",
-   "label": "Acento suave (opción activa)",
-   "default": "#93c5fd"
-  },
-  {
-   "fieldname": "color_acento_fondo",
-   "fieldtype": "Color",
-   "label": "Fondo de acento (filas seleccionadas)",
-   "default": "#1b2a45"
+   "fieldname": "selector_paleta_oscura",
+   "fieldtype": "HTML",
+   "label": "Paletas"
   },
   {
    "fieldname": "sec_paleta",
    "fieldtype": "Section Break",
-   "label": "Paleta del modo oscuro",
-   "description": "Colores principales del modo oscuro."
+   "label": "Personalizar colores",
+   "description": "Ajusta los colores de la paleta escogida. Normalmente no hace falta.",
+   "collapsible": 1
   },
   {
    "fieldname": "color_fondo",
@@ -374,20 +376,24 @@
    "default": "#0e121a"
   },
   {
+   "fieldname": "col_paleta_3",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "color_tarjeta",
    "fieldtype": "Color",
    "label": "Tarjetas y paneles",
    "default": "#121722"
   },
   {
-   "fieldname": "col_paleta_3",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "color_superficie",
    "fieldtype": "Color",
    "label": "Superficies elevadas",
    "default": "#161c29"
+  },
+  {
+   "fieldname": "col_paleta_6",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "color_borde",
@@ -402,7 +408,7 @@
    "default": "#273043"
   },
   {
-   "fieldname": "col_paleta_6",
+   "fieldname": "col_paleta_9",
    "fieldtype": "Column Break"
   },
   {
@@ -426,7 +432,7 @@
   {
    "fieldname": "sec_detalle",
    "fieldtype": "Section Break",
-   "label": "Detalle del modo oscuro",
+   "label": "Tonos de detalle",
    "collapsible": 1,
    "description": "Tonos secundarios. Normalmente no hace falta cambiarlos."
   },
@@ -483,6 +489,104 @@
    "default": "#6b7385"
   },
   {
+   "fieldname": "sec_partes",
+   "fieldtype": "Section Break",
+   "label": "Partes del tema",
+   "description": "Apaga una parte para volver al aspecto normal de ERPNext en esa zona. Los cambios se ven al guardar."
+  },
+  {
+   "fieldname": "selector_partes",
+   "fieldtype": "HTML",
+   "label": "Partes del tema"
+  },
+  {
+   "fieldname": "activar_paleta_oscura",
+   "fieldtype": "Check",
+   "label": "Paleta del modo oscuro",
+   "description": "Paleta propia en el modo oscuro. Apagado: modo oscuro normal de ERPNext.",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "activar_barra_iconos",
+   "fieldtype": "Check",
+   "label": "Íconos de color en la barra",
+   "description": "Cuadros con degradado por módulo en la barra izquierda.",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "activar_logo",
+   "fieldtype": "Check",
+   "label": "Logo de la empresa en la barra",
+   "description": "Usa el logo de Navbar Settings → Logo de la aplicación.",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "col_partes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "activar_efectos_tarjetas",
+   "fieldtype": "Check",
+   "label": "Efectos de color en las tarjetas",
+   "description": "Tinte, resplandor y efecto al pasar el mouse en las tarjetas de los workspaces.",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "activar_listas_formularios",
+   "fieldtype": "Check",
+   "label": "Estilo de listas y formularios",
+   "description": "Paneles redondeados, filas con hover y selección en listas y formularios.",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "activar_ancho_completo",
+   "fieldtype": "Check",
+   "label": "Contenido a todo el ancho",
+   "description": "Quita el límite de 900 px de ERPNext.",
+   "default": "1",
+   "hidden": 1
+  },
+  {
+   "fieldname": "sec_acento",
+   "fieldtype": "Section Break",
+   "label": "Color de acento",
+   "description": "Se muestra porque \"Calcular los tonos automáticamente\" está apagado en General.",
+   "depends_on": "eval:!doc.calcular_tonos"
+  },
+  {
+   "fieldname": "color_acento",
+   "fieldtype": "Color",
+   "label": "Acento",
+   "default": "#3b82f6"
+  },
+  {
+   "fieldname": "color_acento_fuerte",
+   "fieldtype": "Color",
+   "label": "Acento fuerte (botones)",
+   "default": "#2563eb"
+  },
+  {
+   "fieldname": "col_acento",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "color_acento_suave",
+   "fieldtype": "Color",
+   "label": "Acento suave (opción activa)",
+   "default": "#93c5fd"
+  },
+  {
+   "fieldname": "color_acento_fondo",
+   "fieldtype": "Color",
+   "label": "Fondo de acento (filas seleccionadas)",
+   "default": "#1b2a45"
+  },
+  {
    "fieldname": "inicializado",
    "fieldtype": "Check",
    "label": "Inicializado",
@@ -492,7 +596,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-22 18:00:00.000000",
+ "modified": "2026-12-23 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tema ERPNext",
  "name": "Configuracion Tema ERPNext",

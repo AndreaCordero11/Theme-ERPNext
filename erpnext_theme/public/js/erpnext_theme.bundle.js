@@ -6,6 +6,7 @@
 //     --erp-card-color; con "Un color por módulo" el color cambia al cambiar de workspace.
 //   - Logo: pone el logo de Navbar Settings arriba de la barra (si está encendido y hay logo).
 //   - Colores de la rotación: si el usuario escogió los suyos, reemplazan los 8 del CSS.
+//   - Más opciones (3.2): fondo del modo claro, menú oscuro, densidad, letra, animaciones y saludo.
 //   - Cifras legibles: con colores muy claros u oscuros calcula una versión que se lea en cada modo.
 //   - Marca y esquinas: --erp-brand y --erp-radius; estilo de íconos: clase erp-dock-… en <html>.
 // La configuración llega en frappe.boot.erpnext_theme (ver erpnext_theme/tema.py).
@@ -21,6 +22,20 @@
 	];
 	const CARD_CLASSES = ["erp-cards-module", "erp-cards-single", "erp-cards-neutral"];
 	const DOCK_CLASSES = ["erp-dock-brand", "erp-dock-gray"];
+	// Más opciones (versión 3.2): las que puede mandar el servidor en cfg.extra
+	const EXTRA_CLASSES = [
+		"erp-light-gray",
+		"erp-light-cream",
+		"erp-dark-sidebar",
+		"erp-compact",
+		"erp-font-lg",
+		"erp-font-inter",
+		"erp-font-system",
+		"erp-font-rounded",
+		"erp-no-motion",
+	];
+	const FONT_URL = "/assets/erpnext_theme/fonts/nunito-latin-wght-normal.woff2";
+	let fontLoaded = false;
 	const HEX = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 	let current = {};
 
@@ -189,8 +204,74 @@
 		else root.style.removeProperty("--erp-radius");
 		DOCK_CLASSES.forEach((cls) => root.classList.toggle(cls, cfg.dock_style === cls));
 
+		// Más opciones: fondo del modo claro, menú oscuro, densidad, letra y animaciones
+		const extra = new Set(cfg.extra || []);
+		EXTRA_CLASSES.forEach((cls) => root.classList.toggle(cls, extra.has(cls)));
+		// El menú oscuro en modo claro usa los colores de la paleta oscura
+		const p = cfg.palette || {};
+		const ds = {
+			"--erp-ds-bg": p["--erp-bg"],
+			"--erp-ds-panel": p["--erp-panel"],
+			"--erp-ds-line": p["--erp-line"],
+			"--erp-ds-text": p["--erp-sidebar-text"],
+			"--erp-ds-hover": p["--erp-sidebar-hover"],
+			"--erp-ds-muted": p["--erp-muted"],
+		};
+		Object.entries(ds).forEach(([name, value]) => {
+			if (color(value)) root.style.setProperty(name, value);
+			else root.style.removeProperty(name);
+		});
+		if (extra.has("erp-font-rounded")) loadRoundedFont();
+
 		current = cfg;
 		applyCards(cfg);
+		applyGreeting(cfg);
+	}
+
+	// Letra redondeada (Nunito, incluida en la app): se descarga solo si se escoge.
+	function loadRoundedFont() {
+		if (fontLoaded || !window.FontFace || !document.fonts) return;
+		fontLoaded = true;
+		new FontFace("Nunito Tema", `url(${FONT_URL}) format("woff2")`, { weight: "200 1000", display: "swap" })
+			.load()
+			.then((face) => document.fonts.add(face))
+			.catch(() => (fontLoaded = false));
+	}
+
+	// Saludo arriba de cada workspace: "Buenas tardes, Ariel".
+	// (Sin fecha: los workspaces de Amytech ya la muestran en su encabezado.)
+	function greetingText() {
+		const hour = new Date().getHours();
+		const hello = hour < 12 ? __("Buenos días") : hour < 19 ? __("Buenas tardes") : __("Buenas noches");
+		const boot = (window.frappe && frappe.boot) || {};
+		const user = boot.user || {};
+		const full = user.first_name || (frappe.session && frappe.session.user_fullname) || "";
+		const name = String(full).trim().split(/\s+/)[0] || "";
+		return { hello, name };
+	}
+
+	function applyGreeting(cfg) {
+		document.querySelectorAll(".erp-greeting").forEach((el) => el.remove());
+		if (!cfg || !cfg.greeting || !window.frappe || !frappe.get_route) return;
+		const route = frappe.get_route() || [];
+		if (route[0] !== "Workspaces") return;
+		const page = frappe.container && frappe.container.page;
+		const host = page && page.querySelector ? page.querySelector(".layout-main-section") : null;
+		if (!host) return;
+		const { hello, name } = greetingText();
+		const el = document.createElement("div");
+		el.className = "erp-greeting";
+		const b = document.createElement("b");
+		b.textContent = hello + (name ? ", " : "");
+		if (name) {
+			const em = document.createElement("em");
+			em.textContent = name;
+			// El nombre va en el color de marca, ajustado para que se lea en el modo actual.
+			if (color(cfg.brand)) em.style.color = readable(cfg.brand, isDark() ? darkCard(cfg) : LIGHT_CARD);
+			b.appendChild(em);
+		}
+		el.appendChild(b);
+		host.prepend(el);
 	}
 
 	window.erpnextTheme = {
@@ -228,10 +309,18 @@
 
 	function start() {
 		apply((window.frappe && frappe.boot && frappe.boot.erpnext_theme) || {});
+		setTimeout(() => applyGreeting(current), 1500);
 		// "Un color por módulo": al cambiar de workspace se toma el color del módulo nuevo.
 		// Se espera un momento para que la barra marque el ícono activo.
 		if (window.frappe && frappe.router && frappe.router.on) {
-			frappe.router.on("change", () => setTimeout(() => applyCards(current), 150));
+			frappe.router.on("change", () =>
+				setTimeout(() => {
+					applyCards(current);
+					applyGreeting(current);
+				}, 150)
+			);
+			// El workspace termina de dibujarse un poco después: se reintenta el saludo.
+			frappe.router.on("change", () => setTimeout(() => applyGreeting(current), 1200));
 		}
 	}
 

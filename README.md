@@ -108,3 +108,18 @@ mit
   oscuro), la cifra se oscurece o aclara sola hasta que se lea. El tinte de la tarjeta no cambia.
   `window.erpnextTheme.cardInk(i, propio)` da esa versión legible para bloques HTML.
 - El selector de color se abre junto al botón en que se hizo clic.
+
+## Versión 3.2
+
+- La pantalla queda en **2 pestañas: General y Modo oscuro**.
+- **Colores de los módulos** (antes pestaña "Barra de íconos"): los íconos se ven como en la barra;
+  clic en uno para escoger su color (el degradado se calcula solo), botón "Detectar módulos de la
+  barra" y paletas rápidas (Original, Pastel, Tonos de la marca, Grises).
+- **Logo** (antes pestaña "Marca"): se muestra el logo de Navbar Settings y el favicon de Website
+  Settings, con enlaces para cambiarlos y el interruptor "Mostrar en la barra".
+- **Modo oscuro** (antes "Avanzado"): 5 paletas (Azul marino, Negro, Grafito, Verde noche, Café),
+  "Personalizar colores" agrupado, "Partes del tema" como interruptores. El color de acento solo
+  aparece si se apaga "Calcular los tonos automáticamente".
+- **Más opciones**: fondo del modo claro (blanco, gris suave, crema), menú lateral oscuro en el
+  modo claro, densidad compacta, letra grande, tipografía (Inter, del sistema o redondeada — Nunito,
+  licencia OFL, incluida en `public/fonts`), saludo en el inicio y reducir animaciones.
