@@ -21,6 +21,14 @@ def ensure_themes():
 	"""Crea los temas que trae la app si no existen. Nunca pisa uno que ya exista."""
 	if not frappe.db.exists("DocType", defaults.THEME_DOCTYPE):
 		return
+	# Temas que cambiaron de nombre: se renombran (Frappe actualiza el "Tema aplicado").
+	for anterior, nuevo in defaults.TEMAS_RENOMBRADOS.items():
+		if frappe.db.exists(defaults.THEME_DOCTYPE, anterior) and not frappe.db.exists(defaults.THEME_DOCTYPE, nuevo):
+			frappe.rename_doc(defaults.THEME_DOCTYPE, anterior, nuevo, force=True, ignore_permissions=True)
+			frappe.db.set_value(defaults.THEME_DOCTYPE, nuevo, "nombre", nuevo, update_modified=False)
+			estandar = next((t for t in defaults.TEMAS_ESTANDAR if t["nombre"] == nuevo), None)
+			if estandar:
+				frappe.db.set_value(defaults.THEME_DOCTYPE, nuevo, "descripcion", estandar["descripcion"], update_modified=False)
 	for tema in defaults.TEMAS_ESTANDAR:
 		if frappe.db.exists(defaults.THEME_DOCTYPE, tema["nombre"]):
 			continue
@@ -94,7 +102,9 @@ def fill_module_colors(doc):
 @frappe.whitelist()
 def reset_defaults(what="todo"):
 	"""Restablece la paleta, los colores de módulos o todo a los valores originales."""
-	frappe.only_for("System Manager")
+	from erpnext_theme.tema import check_editor
+
+	check_editor()
 	doc = frappe.get_single(defaults.SETTINGS_DOCTYPE)
 	if what in ("todo", "paleta"):
 		for field, _var, value in defaults.PALETTE:

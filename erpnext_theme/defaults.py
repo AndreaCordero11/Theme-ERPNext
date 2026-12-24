@@ -126,7 +126,7 @@ NEW_USER_MODES = {"Claro": "Light", "Oscuro": "Dark", "Automático": "Automatic"
 
 DEFAULT_BRAND = "#3b82f6"
 
-# Paleta oscura "negra" (para el tema Amytech): campo → valor.
+# Paleta oscura "negra" (para el tema Rojo y negro): campo → valor.
 PALETA_NEGRA = {
 	"color_fondo": "#0b0b0d",
 	"color_menu_lateral": "#101012",
@@ -165,8 +165,8 @@ TEMAS_ESTANDAR = [
 		},
 	},
 	{
-		"nombre": "Amytech · rojo y negro",
-		"descripcion": "Rojo de marca en tarjetas, botones e íconos; modo oscuro negro.",
+		"nombre": "Rojo y negro",
+		"descripcion": "Rojo en tarjetas, botones e íconos; modo oscuro negro.",
 		"valores": dict(
 			{
 				"color_marca": "#dc2626",
@@ -272,6 +272,10 @@ TIPOGRAFIAS = {"Original": "", "Inter": "erp-font-inter", "Del sistema": "erp-fo
 OPCIONES_CHECK = [("menu_lateral_oscuro", "erp-dark-sidebar"), ("reducir_animaciones", "erp-no-motion")]
 
 THEME_DOCTYPE = "Tema Predefinido"
+
+# Temas de la app que cambiaron de nombre: nombre anterior → nombre nuevo (se renombran al actualizar)
+TEMAS_RENOMBRADOS = {"Amytech · rojo y negro": "Rojo y negro"}
+EDITOR_DOCTYPE = "Usuario Tema ERPNext"
 
 # Campos que se guardan en un tema y que se exportan/importan (además de la tabla de módulos).
 CAMPOS_TEMA = (

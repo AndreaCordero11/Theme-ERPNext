@@ -12,7 +12,7 @@ add_to_apps_screen = [
 	{
 		"name": "erpnext_theme",
 		"logo": "/assets/erpnext_theme/images/tema-erpnext.svg",
-		"title": "Tema ERPNext",
+		"title": "UI Config",
 		"route": "/desk/configuracion-tema-erpnext",
 		"has_permission": "erpnext_theme.tema.has_app_permission",
 	}
@@ -35,6 +35,15 @@ after_install = "erpnext_theme.install.after_install"
 after_migrate = "erpnext_theme.install.after_migrate"
 
 # Modo claro/oscuro con el que empiezan los usuarios nuevos (pestaña General de la configuración)
+# Solo quien está en "Quién puede cambiar el tema" abre la configuración y los temas.
+has_permission = {
+	"Configuracion Tema ERPNext": "erpnext_theme.tema.has_settings_permission",
+	"Tema Predefinido": "erpnext_theme.tema.has_settings_permission",
+}
+permission_query_conditions = {
+	"Tema Predefinido": "erpnext_theme.tema.tema_query_conditions",
+}
+
 doc_events = {
 	"User": {
 		"before_insert": "erpnext_theme.tema.set_new_user_mode",

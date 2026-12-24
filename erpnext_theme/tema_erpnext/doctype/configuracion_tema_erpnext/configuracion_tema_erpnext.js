@@ -169,15 +169,16 @@ frappe.ui.form.on("Color Modulo Dock", {
 
 // Con "Calcular los tonos" encendido, los acentos siguen al color de marca (como lo hace el servidor).
 function tema_update_tones(frm) {
-	tema_render_pickers(frm);
 	const marca = frm.doc.color_marca;
 	if (frm.doc.calcular_tonos && TEMA_HEX.test(marca || "")) {
 		const tonos = tema_tonos(marca, frm.doc.color_tarjeta);
 		Object.entries(tonos).forEach(([field, value]) => {
 			if (frm.doc[field] !== value) frm.doc[field] = value;
 		});
-		frm.refresh_fields(Object.keys(tonos));
+		Object.keys(tonos).forEach((field) => frm.refresh_field(field));
 	}
+	// Se dibujan después de calcular los tonos, para que las muestras salgan con los nuevos.
+	tema_render_pickers(frm);
 	tema_render_preview(frm);
 }
 
@@ -593,6 +594,7 @@ function tema_options(field, current, options) {
 }
 
 function tema_render_pickers(frm) {
+	tema_render_acceso(frm);
 	tema_render_modulos(frm);
 	tema_render_opciones(frm);
 	tema_render_logo(frm);
@@ -616,10 +618,18 @@ function tema_render_pickers(frm) {
 	// 1. Color de marca
 	const $m = wrap("selector_marca");
 	if ($m) {
-		const tonos = tema_tonos(marca, d.color_tarjeta);
+		// Con "Calcular los tonos" encendido se muestran siempre los calculados del color actual.
+		const calc = tema_tonos(marca, d.color_tarjeta);
+		const tonos = d.calcular_tonos
+			? calc
+			: {
+					color_acento: tema_ok(d.color_acento, calc.color_acento),
+					color_acento_fuerte: tema_ok(d.color_acento_fuerte, calc.color_acento_fuerte),
+					color_acento_suave: tema_ok(d.color_acento_suave, calc.color_acento_suave),
+					color_acento_fondo: tema_ok(d.color_acento_fondo, calc.color_acento_fondo),
+			  };
 		const custom = !TEMA_SWATCHES.includes(marca.toLowerCase());
 		$m.html(`${style}<div class="tp-block">
-			<p class="tp-lbl">${__("Color de marca")}</p>
 			<div class="tp-sw">
 				${TEMA_SWATCHES.map(
 					(c) => `<button type="button" class="tp-dot ${c === marca.toLowerCase() ? "on" : ""}" data-c="${c}" style="background:${c}" title="${c}"></button>`
@@ -630,10 +640,10 @@ function tema_render_pickers(frm) {
 			</div>
 			<p class="tp-help">${__("Botones, opción activa del menú, selección y, según el estilo, tarjetas e íconos.")}</p>
 			<div class="tp-tones" title="${__("Variantes que se usan en la pantalla")}">
-				<span class="tp-tone"><i style="background:${d.color_acento || tonos.color_acento}"></i>${__("Botones")}</span>
-				<span class="tp-tone"><i style="background:${d.color_acento_fuerte || tonos.color_acento_fuerte}"></i>${__("Al pasar el mouse")}</span>
-				<span class="tp-tone"><i style="background:${d.color_acento_suave || tonos.color_acento_suave}"></i>${__("Opción activa")}</span>
-				<span class="tp-tone"><i style="background:${d.color_acento_fondo || tonos.color_acento_fondo}"></i>${__("Selección (oscuro)")}</span>
+				<span class="tp-tone"><i style="background:${tonos.color_acento}"></i>${__("Botones")}</span>
+				<span class="tp-tone"><i style="background:${tonos.color_acento_fuerte}"></i>${__("Al pasar el mouse")}</span>
+				<span class="tp-tone"><i style="background:${tonos.color_acento_suave}"></i>${__("Opción activa")}</span>
+				<span class="tp-tone"><i style="background:${tonos.color_acento_fondo}"></i>${__("Selección (oscuro)")}</span>
 			</div></div>`);
 		$m.find(".tp-dot").on("click", function () {
 			tema_set(frm, "color_marca", $(this).attr("data-c"));
@@ -835,11 +845,39 @@ function tema_load_rounded_font() {
 // ---------------------------------------------------------------------------------------------
 // 4. Colores de los módulos (íconos de la barra)
 // ---------------------------------------------------------------------------------------------
+// Módulos de la barra de íconos. La barra cambia según la app abierta (ERPNext, Frappe HR,
+// Framework…), así que se juntan: lo que está en pantalla + la barra de cada app (frappe.boot.app_data)
+// + la barra del usuario (frappe.boot.dock). El ícono se toma de la pantalla o del sprite de Frappe.
 function tema_dock_items() {
-	return [...document.querySelectorAll("#desk-dock .dock-item[aria-label]")].map((el) => ({
-		label: el.getAttribute("aria-label"),
-		svg: (el.querySelector("svg") || {}).outerHTML || "",
-	}));
+	const items = [];
+	const add = (label, svg) => {
+		if (!label) return;
+		const hit = items.find((x) => x.label.toLowerCase() === String(label).toLowerCase());
+		if (hit) {
+			if (!hit.svg && svg) hit.svg = svg;
+			return;
+		}
+		items.push({ label: String(label), svg: svg || "" });
+	};
+	const sprite = (icon) =>
+		icon ? `<svg class="icon icon-md" aria-hidden="true"><use href="#icon-${String(icon).replace(/[^a-z0-9_-]/gi, "")}"></use></svg>` : "";
+	document.querySelectorAll("#desk-dock .dock-item[aria-label]").forEach((el) =>
+		add(el.getAttribute("aria-label"), (el.querySelector("svg") || {}).outerHTML || "")
+	);
+	const boot = (window.frappe && frappe.boot) || {};
+	// frappe.boot.dock = { app: [entradas de la barra del usuario] } (las ocultas con el ojo traen hidden=1)
+	const userDock = boot.dock && typeof boot.dock === "object" && !Array.isArray(boot.dock) ? boot.dock : {};
+	Object.values(userDock).forEach((list) =>
+		(Array.isArray(list) ? list : []).forEach((d) => {
+			if (d && !d.hidden) add(d.title ? __(d.title) : d.link_to, sprite(d.icon));
+		})
+	);
+	// Apps sin barra propia del usuario: la barra predeterminada de la app
+	(boot.app_data || []).forEach((app) => {
+		if (userDock[app.app_name]) return;
+		(app.dock || []).forEach((d) => add(d.title ? __(d.title) : d.link_to, sprite(d.icon)));
+	});
+	return items;
 }
 
 function tema_row_matches(row, label) {
@@ -864,7 +902,7 @@ function tema_render_modulos(frm) {
 			const g1 = tema_ok(r.color_claro, "#64748b");
 			const g2 = tema_ok(r.color_oscuro, "#334155");
 			return `<div class="tp-mod ${i === frm.__mod_sel ? "sel" : ""} ${item ? "" : "off"}" data-i="${i}"
-				title="${item ? esc(r.modulo) : esc(__("{0}: no está en la barra de este usuario", [r.modulo]))}">
+				title="${item ? esc(r.modulo) : esc(__("{0}: no está en la barra de ninguna app", [r.modulo]))}">
 				<div class="tp-mod-ico" style="background:linear-gradient(145deg,${g1},${g2})">${item ? item.svg : ""}</div>
 				<div class="tp-mod-name">${esc(r.modulo || "")}</div></div>`;
 		})
@@ -891,7 +929,7 @@ function tema_render_modulos(frm) {
 		<div class="tp-block">
 			<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
 				<button type="button" class="btn btn-default btn-xs tp-detect">⟳ ${__("Detectar módulos de la barra")}</button>
-				<span class="tp-help" style="margin:0">${__("{0} módulos · los atenuados no están en tu barra", [rows.length])}</span>
+				<span class="tp-help" style="margin:0">${__("{0} módulos · los atenuados no están en la barra de ninguna app", [rows.length])}</span>
 			</div>
 			<div class="tp-mods">${tiles}</div>
 			${
@@ -1113,7 +1151,7 @@ function tema_render_logo(frm) {
 					<a href="/desk/navbar-settings" target="_blank" style="font-size:12px">${__("Cambiar logo")} →</a></div></div>
 				<div style="display:flex;gap:12px;align-items:center">${img(favicon, 32)}<div>
 					<div style="font-size:13px;font-weight:600">${__("Ícono de la pestaña")}</div>
-					<a href="/desk/website-settings" target="_blank" style="font-size:12px">${__("Cambiar ícono")} →</a></div></div>
+					<a href="/desk/website-settings#navbar_tab" target="_blank" style="font-size:12px">${__("Cambiar ícono")} →</a></div></div>
 				<div style="margin-left:auto">${tema_options("activar_logo", frm.doc.activar_logo ? "1" : "0", [
 					["1", __("Mostrar en la barra"), img(logo, 22)],
 					["0", __("No mostrar"), `<span class="tp-aa" style="font-size:12px;color:var(--text-muted)">—</span>`],
@@ -1252,3 +1290,23 @@ function tema_render_partes(frm) {
 		tema_set(frm, f, frm.doc[f] ? 0 : 1);
 	});
 }
+
+
+// ---------------------------------------------------------------------------------------------
+// 7. Quién puede cambiar el tema
+// ---------------------------------------------------------------------------------------------
+function tema_render_acceso(frm) {
+	const field = frm.fields_dict.info_acceso;
+	if (!field) return;
+	const vacia = !(frm.doc.usuarios_tema || []).length;
+	field.$wrapper.html(`<div style="font-size:12px;border-radius:8px;padding:8px 12px;margin-top:4px;max-width:640px;${
+		vacia
+			? "background:#fff7ed;border:1px solid #fed7aa;color:#9a3412"
+			: "background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af"
+	}">${
+		vacia
+			? __("La lista está vacía: pueden cambiar el tema todos los Administradores del sistema.")
+			: __("Si la lista queda vacía, pueden cambiar el tema todos los Administradores del sistema, para que nadie se quede sin acceso. No te puedes quitar a ti mismo.")
+	}</div>`);
+}
+frappe.ui.form.on("Configuracion Tema ERPNext", "usuarios_tema", (frm) => tema_render_acceso(frm));

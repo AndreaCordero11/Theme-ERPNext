@@ -45,6 +45,9 @@
   "info_logo",
   "logo",
   "favicon",
+  "sec_acceso",
+  "usuarios_tema",
+  "info_acceso",
   "tab_avanzado",
   "sec_paletas",
   "selector_paleta_oscura",
@@ -116,7 +119,7 @@
   {
    "fieldname": "sec_marca",
    "fieldtype": "Section Break",
-   "label": "2. Color de marca"
+   "label": "2. Color principal"
   },
   {
    "fieldname": "selector_marca",
@@ -136,7 +139,7 @@
    "fieldtype": "Check",
    "label": "Calcular los tonos automáticamente",
    "default": "1",
-   "description": "Con un solo color se sacan las variantes de botones, opción activa y selección. Apágalo para escogerlas una por una en la pestaña Avanzado."
+   "description": "Con un solo color se sacan las variantes de botones, opción activa y selección. Apágalo para escogerlas una por una en la pestaña Modo oscuro (sección \"Color de acento\")."
   },
   {
    "fieldname": "col_marca",
@@ -202,7 +205,7 @@
    "label": "Íconos de la barra",
    "default": "Un color por módulo",
    "options": "Un color por módulo\nColor de marca\nGris",
-   "description": "Un color por módulo: según la pestaña \"Barra de íconos\". Color de marca: todos del color principal. Gris: todos grises.",
+   "description": "Un color por módulo: según \"Colores de los módulos\". Color de marca: todos del color principal. Gris: todos grises.",
    "hidden": 1
   },
   {
@@ -339,6 +342,23 @@
    "label": "Ícono de la pestaña (favicon)",
    "description": "El ícono pequeño de la pestaña del navegador. Imagen cuadrada (32×32 o 64×64).",
    "hidden": 1
+  },
+  {
+   "fieldname": "sec_acceso",
+   "fieldtype": "Section Break",
+   "label": "7. Quién puede cambiar el tema",
+   "description": "Solo estas personas ven el ícono \"Tema ERPNext\", abren esta pantalla y guardan cambios. También son las únicas que pueden agregar o quitar personas."
+  },
+  {
+   "fieldname": "usuarios_tema",
+   "fieldtype": "Table MultiSelect",
+   "label": "Personas",
+   "options": "Usuario Tema ERPNext"
+  },
+  {
+   "fieldname": "info_acceso",
+   "fieldtype": "HTML",
+   "label": "Nota de acceso"
   },
   {
    "fieldname": "tab_avanzado",
@@ -596,7 +616,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-23 14:00:00.000000",
+ "modified": "2026-12-24 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Tema ERPNext",
  "name": "Configuracion Tema ERPNext",

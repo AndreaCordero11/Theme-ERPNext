@@ -178,6 +178,13 @@
 			if (value) root.style.setProperty(name, value);
 			else root.style.removeProperty(name);
 		});
+
+		// Aviso para los bloques HTML personalizados que usan cardColor(): vuelvan a pintarse.
+		try {
+			document.dispatchEvent(new CustomEvent("erpnext-theme-cards", { detail: { style: cards.style } }));
+		} catch (e) {
+			/* navegador sin CustomEvent: los bloques se vuelven a pintar con su propio temporizador */
+		}
 	}
 
 	function apply(cfg) {
@@ -239,7 +246,7 @@
 	}
 
 	// Saludo arriba de cada workspace: "Buenas tardes, Ariel".
-	// (Sin fecha: los workspaces de Amytech ya la muestran en su encabezado.)
+	// (Sin fecha: los workspaces suelen mostrarla en su encabezado.)
 	function greetingText() {
 		const hour = new Date().getHours();
 		const hello = hour < 12 ? __("Buenos días") : hour < 19 ? __("Buenas tardes") : __("Buenas noches");

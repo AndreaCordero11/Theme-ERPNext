@@ -28,6 +28,20 @@ class ConfiguracionTemaERPNext(Document):
 				frappe.throw(_("El módulo {0} está repetido.").format(frappe.bold(row.modulo)))
 			seen.add(key)
 
+		# Quién puede cambiar el tema: sin repetidos, y quien guarda no se puede quitar a sí mismo
+		# (se quedaría sin acceso). Lista vacía = cualquier Administrador del sistema.
+		vistos = set()
+		for row in list(self.get("usuarios_tema") or []):
+			if not row.usuario or row.usuario in vistos:
+				self.remove(row)
+				continue
+			vistos.add(row.usuario)
+		user = frappe.session.user
+		if vistos and user != "Administrator" and user not in vistos:
+			frappe.throw(
+				_("No te puedes quitar de «Quién puede cambiar el tema»: te quedarías sin acceso. Pídele a otra persona de la lista que lo haga.")
+			)
+
 		# Colores de la rotación: solo #RRGGBB, máximo 12; vacío = los originales.
 		self.colores_rotacion = ",".join(clean_rotation(self.get("colores_rotacion"))) or None
 

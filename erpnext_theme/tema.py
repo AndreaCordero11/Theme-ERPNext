@@ -126,9 +126,58 @@ def get_theme_config():
 	return build_config(get_settings_doc())
 
 
+# ---------------------------------------------------------------------------------------------
+# Quién puede cambiar el tema
+# ---------------------------------------------------------------------------------------------
+
+def editores_del_tema():
+	"""Usuarios de la lista "Quién puede cambiar el tema" (vacía = nadie en especial)."""
+	if not frappe.db.exists("DocType", defaults.EDITOR_DOCTYPE):
+		return []
+	return frappe.get_all(
+		defaults.EDITOR_DOCTYPE,
+		filters={"parenttype": defaults.SETTINGS_DOCTYPE, "parentfield": "usuarios_tema"},
+		pluck="usuario",
+		ignore_permissions=True,
+	)
+
+
+def puede_editar(user=None):
+	"""Puede cambiar el tema: Administrator, los de la lista o, si la lista está vacía,
+	cualquier System Manager (para que nadie se quede sin acceso)."""
+	user = user or frappe.session.user
+	if user == "Administrator":
+		return True
+	editores = editores_del_tema()
+	if editores:
+		return user in editores
+	return "System Manager" in frappe.get_roles(user)
+
+
+def check_editor():
+	if not puede_editar():
+		frappe.throw(
+			frappe._("Solo las personas de la lista «Quién puede cambiar el tema» pueden hacer esto."),
+			frappe.PermissionError,
+		)
+
+
 def has_app_permission():
-	"""Solo System Manager ve el ícono en la pantalla de apps."""
-	return "System Manager" in frappe.get_roles()
+	"""El ícono "Tema ERPNext" en la pantalla de apps: solo para quien puede cambiar el tema."""
+	return puede_editar()
+
+
+def has_settings_permission(doc=None, ptype=None, user=None, *args, **kwargs):
+	"""Hook has_permission de la configuración y de los temas: niega a quien no está en la lista.
+	(Devolver None deja que decidan los permisos normales de Frappe.)"""
+	if not puede_editar(user):
+		return False
+	return None
+
+
+def tema_query_conditions(user=None, *args, **kwargs):
+	"""Lista de "Tema Predefinido": vacía para quien no puede cambiar el tema."""
+	return "" if puede_editar(user) else "1=0"
 
 
 # ---------------------------------------------------------------------------------------------
@@ -195,7 +244,7 @@ def _clean_values(data):
 @frappe.whitelist()
 def get_theme_values(name):
 	"""Valores de un tema predefinido (la pantalla los pone en el formulario; se aplican al guardar)."""
-	frappe.only_for("System Manager")
+	check_editor()
 	doc = frappe.get_doc(defaults.THEME_DOCTYPE, name)
 	try:
 		data = json.loads(doc.valores or "{}")
@@ -207,7 +256,7 @@ def get_theme_values(name):
 @frappe.whitelist()
 def save_as_theme(nombre, descripcion=None):
 	"""Crea un tema predefinido con la configuración guardada actual."""
-	frappe.only_for("System Manager")
+	check_editor()
 	nombre = clean_label(nombre)
 	if not nombre:
 		frappe.throw(frappe._("Escribe un nombre para el tema."))
@@ -230,7 +279,7 @@ def save_as_theme(nombre, descripcion=None):
 @frappe.whitelist()
 def export_theme():
 	"""Todo el tema actual en un JSON para llevarlo a otro sitio."""
-	frappe.only_for("System Manager")
+	check_editor()
 	settings = frappe.get_single(defaults.SETTINGS_DOCTYPE)
 	return {
 		"app": "erpnext_theme",
@@ -243,7 +292,7 @@ def export_theme():
 @frappe.whitelist()
 def import_theme(data):
 	"""Aplica y guarda un tema exportado con export_theme."""
-	frappe.only_for("System Manager")
+	check_editor()
 	if isinstance(data, str):
 		try:
 			data = json.loads(data)
@@ -278,7 +327,7 @@ def set_new_user_mode(doc, method=None):
 @frappe.whitelist()
 def get_theme_catalog():
 	"""Paletas del modo oscuro y paletas rápidas de módulos (para la pantalla de configuración)."""
-	frappe.only_for("System Manager")
+	check_editor()
 	return {
 		"paletas_oscuras": defaults.PALETAS_OSCURAS,
 		"modulos_originales": defaults.MODULE_COLORS,

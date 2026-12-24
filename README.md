@@ -52,7 +52,7 @@ La pantalla **Configuración Tema ERPNext** (ícono "Tema ERPNext" en la pantall
 | Marca | Logo de la empresa e ícono de la pestaña (favicon). Al guardar se copian a Navbar Settings y Website Settings. |
 | Avanzado | Partes del tema (interruptores), tonos de acento, paleta del modo oscuro y su detalle. |
 
-- **Temas predefinidos** (DocType *Tema Predefinido*): la app trae *Original (colorido)*, *Amytech · rojo y negro*,
+- **Temas predefinidos** (DocType *Tema Predefinido*): la app trae *Original (colorido)*, *Rojo y negro*,
   *Azul corporativo*, *Verde* y *Neutro*. Escoger uno llena el formulario; se aplica al **Guardar**.
   **Tema → Guardar como tema nuevo** crea uno con la configuración guardada (para otro cliente).
 - **Color de marca**: con *Calcular los tonos automáticamente* encendido, los tonos de botones, opción activa y
@@ -123,3 +123,17 @@ mit
 - **Más opciones**: fondo del modo claro (blanco, gris suave, crema), menú lateral oscuro en el
   modo claro, densidad compacta, letra grande, tipografía (Inter, del sistema o redondeada — Nunito,
   licencia OFL, incluida en `public/fonts`), saludo en el inicio y reducir animaciones.
+
+## Versión 3.2.1
+
+- **Quién puede cambiar el tema**: lista de usuarios en la configuración (sección 7). Solo ellos ven el
+  ícono, abren la pantalla y los temas, y guardan. Lista vacía = cualquier Administrador del sistema.
+  Nadie se puede quitar a sí mismo de la lista.
+- El ícono de la pantalla de apps se llama **UI Config**.
+- El tema "Amytech · rojo y negro" se llama **Rojo y negro** (se renombra solo al actualizar).
+- "Color de marca" → **Color principal**; textos que mencionaban la pestaña "Avanzado".
+- Corregido: las muestras de tonos no se actualizaban al cambiar el color principal.
+- Corregido: "Colores de los módulos" atenuaba módulos que sí están en la barra (ahora revisa la
+  barra de todas las apps del usuario).
+- El tema avisa a los bloques HTML (evento `erpnext-theme-cards`) cuando cambia el color de las
+  tarjetas, para que se vuelvan a pintar.
