@@ -137,3 +137,8 @@ mit
   barra de todas las apps del usuario).
 - El tema avisa a los bloques HTML (evento `erpnext-theme-cards`) cuando cambia el color de las
   tarjetas, para que se vuelvan a pintar.
+
+## Versión 3.2.2
+
+- Corregido: después de instalar la 3.2.1 nadie podía abrir la configuración ("Sin permiso"). En
+  Frappe v16 el hook `has_permission` debe devolver `True` para permitir; devolvía `None`.

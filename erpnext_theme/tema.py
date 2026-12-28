@@ -169,10 +169,9 @@ def has_app_permission():
 
 def has_settings_permission(doc=None, ptype=None, user=None, *args, **kwargs):
 	"""Hook has_permission de la configuración y de los temas: niega a quien no está en la lista.
-	(Devolver None deja que decidan los permisos normales de Frappe.)"""
-	if not puede_editar(user):
-		return False
-	return None
+	Ojo: en Frappe v16 este hook debe devolver True para permitir (None cuenta como "no");
+	con True deciden los permisos normales de Frappe (rol System Manager)."""
+	return bool(puede_editar(user))
 
 
 def tema_query_conditions(user=None, *args, **kwargs):
